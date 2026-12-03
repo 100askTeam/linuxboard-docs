@@ -1,0 +1,9 @@
+{
+  "label": "硬件手册与底板设计",
+  "position": 3,
+  "link": {
+    "type": "generated-index",
+    "title": "硬件手册与底板设计",
+    "description": "产品规格与 SKU 选型、mCore-T153MX 核心板硬件手册、140-Pin 邮票孔全功能引脚复用表、OmniGate 底板接口定义与版本勘误。"
+  }
+}

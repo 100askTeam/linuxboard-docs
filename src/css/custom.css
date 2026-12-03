@@ -17,6 +17,7 @@ html.docs-doc-page main[class*='docMainContainer_'] > .container {
 
 /* You can override the default Infima variables here. */
 :root {
+  color-scheme: light dark;
   --ifm-color-primary: #2e8555;
   --ifm-color-primary-dark: #29784c;
   --ifm-color-primary-darker: #277148;
@@ -24,8 +25,23 @@ html.docs-doc-page main[class*='docMainContainer_'] > .container {
   --ifm-color-primary-light: #33925d;
   --ifm-color-primary-lighter: #359962;
   --ifm-color-primary-lightest: #3cad6e;
-  --ifm-code-font-size: 95%;
+  --ifm-code-font-size: 92%;
   --docusaurus-highlighted-code-line-bg: rgba(0, 0, 0, 0.1);
+
+  /* Datasheet & technical docs tokens */
+  --doc-table-border: #dce3ec;
+  --doc-table-divider: #edf1f6;
+  --doc-table-head-bg: #f4f7fb;
+  --doc-table-head-border: #cbd5e1;
+  --doc-table-stripe: #fafcfe;
+  --doc-table-hover: rgba(46, 133, 85, 0.055);
+  --doc-code-bg: #f3f6fa;
+  --doc-code-border: #dfe6ef;
+  --doc-quote-bg: #f6f9fc;
+}
+
+[data-theme='light'] {
+  color-scheme: light;
 }
 
 /* 导航栏居中 */
@@ -45,6 +61,7 @@ html.docs-doc-page main[class*='docMainContainer_'] > .container {
 
 /* For readability concerns, you should choose a lighter palette in dark mode. */
 [data-theme='dark'] {
+  color-scheme: dark;
   --ifm-color-primary: #25c2a0;
   --ifm-color-primary-dark: #21af90;
   --ifm-color-primary-darker: #1fa588;
@@ -53,4 +70,159 @@ html.docs-doc-page main[class*='docMainContainer_'] > .container {
   --ifm-color-primary-lighter: #32d8b4;
   --ifm-color-primary-lightest: #4fddbf;
   --docusaurus-highlighted-code-line-bg: rgba(0, 0, 0, 0.3);
+
+  --doc-table-border: #2a3444;
+  --doc-table-divider: #202937;
+  --doc-table-head-bg: #18212f;
+  --doc-table-head-border: #364559;
+  --doc-table-stripe: rgba(255, 255, 255, 0.02);
+  --doc-table-hover: rgba(37, 194, 160, 0.08);
+  --doc-code-bg: #1a2332;
+  --doc-code-border: #2c394d;
+  --doc-quote-bg: #151d29;
+}
+
+/* ==========================================================================
+   Technical Datasheet Typography, Tables & Callouts (Scoped to Markdown Docs)
+   ========================================================================== */
+
+.theme-doc-markdown > h1,
+.theme-doc-markdown > header h1 {
+  letter-spacing: -0.02em;
+  font-weight: 800;
+  line-height: 1.25;
+}
+
+.theme-doc-markdown > h2 {
+  margin-top: 2.25rem;
+  margin-bottom: 1rem;
+  padding-bottom: 0.48rem;
+  border-bottom: 1px solid var(--doc-table-border);
+  font-weight: 750;
+  letter-spacing: -0.015em;
+  line-height: 1.32;
+}
+
+.theme-doc-markdown > h3 {
+  margin-top: 1.55rem;
+  margin-bottom: 0.72rem;
+  font-weight: 700;
+  line-height: 1.38;
+}
+
+.theme-doc-markdown > p,
+.theme-doc-markdown > ul li,
+.theme-doc-markdown > ol li {
+  line-height: 1.75;
+}
+
+/* Clean inline code pills (exclude code blocks) */
+.theme-doc-markdown :not(pre) > code {
+  padding: 0.12rem 0.38rem;
+  border-radius: 5px;
+  font-size: 0.85em;
+  background-color: var(--doc-code-bg);
+  border: 1px solid var(--doc-code-border);
+  vertical-align: baseline;
+}
+
+/* Crisp callout blockquotes */
+.theme-doc-markdown > blockquote {
+  margin: 1.15rem 0;
+  padding: 0.85rem 1.1rem;
+  border-radius: 0 10px 10px 0;
+  border-left: 3.5px solid var(--ifm-color-primary);
+  background: var(--doc-quote-bg);
+  color: var(--ifm-color-emphasis-800);
+  font-size: 0.92rem;
+}
+
+.theme-doc-markdown > blockquote > p:last-child {
+  margin-bottom: 0;
+}
+
+/* Polished Admonitions */
+.theme-doc-markdown .theme-admonition {
+  border-radius: 10px;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+}
+
+/* Full-width, cleanly aligned Markdown tables (exclude custom React component tables with class) */
+.theme-doc-markdown table:not([class]) {
+  display: table;
+  width: 100%;
+  margin: 1.1rem 0 1.6rem;
+  border-collapse: separate;
+  border-spacing: 0;
+  border: 1px solid var(--doc-table-border);
+  border-radius: 10px;
+  overflow: hidden;
+  font-size: 0.875rem;
+  line-height: 1.62;
+  font-variant-numeric: tabular-nums;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+}
+
+.theme-doc-markdown table:not([class]) thead tr {
+  background: var(--doc-table-head-bg);
+  border: none;
+}
+
+.theme-doc-markdown table:not([class]) thead th {
+  padding: 0.68rem 0.9rem;
+  text-align: left;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--ifm-heading-color);
+  border: none;
+  border-bottom: 1.5px solid var(--doc-table-head-border);
+  border-right: 1px solid var(--doc-table-divider);
+  white-space: nowrap;
+}
+
+.theme-doc-markdown table:not([class]) thead th:last-child {
+  border-right: none;
+}
+
+.theme-doc-markdown table:not([class]) tbody tr {
+  background: var(--ifm-background-color);
+  border: none;
+  transition: background-color 0.12s ease;
+}
+
+.theme-doc-markdown table:not([class]) tbody tr:nth-child(even) {
+  background: var(--doc-table-stripe);
+}
+
+.theme-doc-markdown table:not([class]) tbody tr:hover {
+  background: var(--doc-table-hover);
+}
+
+.theme-doc-markdown table:not([class]) tbody td {
+  padding: 0.62rem 0.9rem;
+  vertical-align: top;
+  border: none;
+  border-bottom: 1px solid var(--doc-table-divider);
+  border-right: 1px solid var(--doc-table-divider);
+}
+
+.theme-doc-markdown table:not([class]) tbody td:last-child {
+  border-right: none;
+}
+
+.theme-doc-markdown table:not([class]) tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.theme-doc-markdown table:not([class]) tbody td:first-child {
+  font-weight: 600;
+}
+
+/* Keep wide Markdown tables safely scrollable on mobile screens */
+@media (max-width: 768px) {
+  .theme-doc-markdown table:not([class]) {
+    display: block;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
 }

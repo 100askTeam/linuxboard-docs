@@ -1,0 +1,9 @@
+{
+  "label": "板载接口验证",
+  "position": 4,
+  "link": {
+    "type": "generated-index",
+    "title": "板载接口验证",
+    "description": "双千兆以太网、双 4G 蜂窝模块、Wi-Fi 6 / 蓝牙 5、双 CAN FD、双 RS485、USB / TF / 按键与音频功放实板验证指南。"
+  }
+}

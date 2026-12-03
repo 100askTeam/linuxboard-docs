@@ -1,0 +1,9 @@
+{
+  "label": "资料下载",
+  "position": 6,
+  "link": {
+    "type": "generated-index",
+    "title": "资料下载",
+    "description": "默认系统固件、Tina SDK、硬件工程资料包（原理图/位号图/AD 封装）、全志 T153 芯片手册与烧录工具下载。"
+  }
+}

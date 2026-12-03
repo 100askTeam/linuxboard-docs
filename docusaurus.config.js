@@ -77,6 +77,7 @@ const config = {
     ({
       // Replace with your project's social card
       image: 'img/docusaurus-social-card.jpg',
+      metadata: [{name: 'color-scheme', content: 'light dark'}],
       colorMode: {
         respectPrefersColorScheme: true,
       },
@@ -188,13 +189,8 @@ const config = {
               {
               type: 'docSidebar',
               sidebarId: 't153mxSidebar',
-              label: 'T153-Dual4GGateway',
+              label: 'T153-OmniGate',
               },
-              {
-              type: 'docSidebar',
-              sidebarId: 't153m3Sidebar',
-              label: 'T153-mCore',
-              },                           
             ],
           },
           {

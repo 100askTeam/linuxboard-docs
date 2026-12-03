@@ -1,0 +1,188 @@
+.sceneCard {
+  margin: 0.75rem 0 1.25rem;
+  border: 1px solid var(--ifm-color-emphasis-200);
+  border-radius: 12px;
+  background: #f4f7fb;
+  overflow: hidden;
+  box-shadow: 0 4px 18px rgba(15, 23, 42, 0.05);
+  position: relative;
+}
+
+.sceneStage {
+  position: relative;
+  width: 100%;
+  height: 320px;
+  background: #f4f7fb;
+  overflow: hidden;
+}
+
+@media (max-width: 768px) {
+  .sceneStage {
+    height: 250px;
+  }
+}
+
+.canvasHost {
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+}
+
+.canvasHost:active {
+  cursor: grabbing;
+}
+
+.topTag {
+  position: absolute;
+  top: 10px;
+  left: 12px;
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.22rem 0.65rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.9);
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: #1e293b;
+  pointer-events: none;
+}
+
+.topTagPort {
+  font-family: var(--ifm-font-family-monospace);
+  color: var(--ifm-color-primary-dark, #29784c);
+}
+
+.overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(244, 247, 251, 0.86);
+  backdrop-filter: blur(4px);
+  z-index: 4;
+}
+
+.loaderBox {
+  width: min(260px, 80%);
+  text-align: center;
+  padding: 0.85rem 1.05rem;
+  border-radius: 10px;
+  background: var(--ifm-card-background-color, #ffffff);
+  border: 1px solid var(--ifm-color-emphasis-200);
+  box-shadow: 0 6px 20px rgba(15, 23, 42, 0.07);
+}
+
+.loaderTitle {
+  font-size: 0.82rem;
+  font-weight: 700;
+  margin-bottom: 0.45rem;
+}
+
+.progressTrack {
+  height: 5px;
+  border-radius: 999px;
+  background: var(--ifm-color-emphasis-200);
+  overflow: hidden;
+}
+
+.progressBar {
+  height: 100%;
+  background: var(--ifm-color-primary, #2e8555);
+  transition: width 0.2s ease;
+}
+
+.pinLayer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 2;
+}
+
+.pinBadge {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform: translate(-50%, -100%);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.24rem 0.62rem;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.88);
+  color: #f8fafc;
+  font-size: 0.74rem;
+  font-weight: 700;
+  white-space: nowrap;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.26);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+}
+
+.pinDot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  flex-shrink: 0;
+}
+
+.stageControls {
+  position: absolute;
+  left: 12px;
+  bottom: 10px;
+  right: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.stageHint {
+  padding: 0.16rem 0.52rem;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.84);
+  color: #475569;
+  font-size: 0.71rem;
+  font-weight: 600;
+  border: 1px solid rgba(148, 163, 184, 0.25);
+}
+
+.resetCamBtn {
+  pointer-events: auto;
+  appearance: none;
+  border: 1px solid var(--ifm-color-emphasis-300);
+  background: rgba(255, 255, 255, 0.92);
+  color: #1e293b;
+  border-radius: 6px;
+  padding: 0.18rem 0.6rem;
+  font-size: 0.72rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.resetCamBtn:hover {
+  border-color: var(--ifm-color-primary);
+  color: var(--ifm-color-primary);
+}
+
+:global([data-theme='dark']) .sceneCard,
+:global([data-theme='dark']) .sceneStage {
+  background: #0f1722;
+}
+
+:global([data-theme='dark']) .overlay {
+  background: rgba(15, 23, 34, 0.86);
+}
+
+:global([data-theme='dark']) .topTag,
+:global([data-theme='dark']) .stageHint,
+:global([data-theme='dark']) .resetCamBtn {
+  background: rgba(15, 23, 34, 0.88);
+  color: #e2e8f0;
+  border-color: #334155;
+}

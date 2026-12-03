@@ -1,0 +1,522 @@
+.root {
+  margin: 1.25rem 0 2rem;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Summary strip */
+.statsBar {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.statChip {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  padding: 0.75rem 0.9rem;
+  border-radius: 12px;
+  border: 1px solid var(--ifm-color-emphasis-200);
+  background: var(--ifm-card-background-color, var(--ifm-background-surface-color));
+}
+
+.statChip strong {
+  font-size: 1.15rem;
+  line-height: 1.25;
+  color: var(--ifm-color-primary);
+}
+
+.statChip span {
+  font-size: 0.78rem;
+  color: var(--ifm-color-emphasis-700);
+}
+
+/* Controls card */
+.controlsCard {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 1rem 1.1rem;
+  margin-bottom: 1rem;
+  border-radius: 14px;
+  border: 1px solid var(--ifm-color-emphasis-200);
+  background: var(--ifm-card-background-color, var(--ifm-background-surface-color));
+}
+
+.topRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  align-items: center;
+}
+
+.searchWrap {
+  flex: 1 1 280px;
+}
+
+.searchInput {
+  width: 100%;
+  padding: 0.55rem 0.85rem;
+  font-size: 0.9rem;
+  border-radius: 10px;
+  border: 1px solid var(--ifm-color-emphasis-300);
+  background: var(--ifm-background-color);
+  color: var(--ifm-font-color-base);
+  outline: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.searchInput:focus {
+  border-color: var(--ifm-color-primary);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ifm-color-primary) 20%, transparent);
+}
+
+.actionGroup {
+  display: flex;
+  gap: 0.5rem;
+  flex-shrink: 0;
+}
+
+.btnGhost,
+.btnExport {
+  padding: 0.52rem 0.85rem;
+  font-size: 0.84rem;
+  font-weight: 600;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.btnGhost {
+  border: 1px solid var(--ifm-color-emphasis-300);
+  background: transparent;
+  color: var(--ifm-font-color-base);
+}
+
+.btnGhost:hover {
+  background: var(--ifm-color-emphasis-100);
+}
+
+.btnExport {
+  border: 1px solid var(--ifm-color-primary);
+  background: var(--ifm-color-primary);
+  color: #fff;
+}
+
+.btnExport:hover {
+  background: var(--ifm-color-primary-dark);
+  border-color: var(--ifm-color-primary-dark);
+}
+
+.filterGroup {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.filterLabel {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--ifm-color-emphasis-700);
+  min-width: 4.5rem;
+}
+
+.pillRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.pill {
+  padding: 0.28rem 0.65rem;
+  font-size: 0.78rem;
+  font-weight: 500;
+  border-radius: 999px;
+  border: 1px solid var(--ifm-color-emphasis-300);
+  background: var(--ifm-background-color);
+  color: var(--ifm-font-color-base);
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+
+.pill:hover {
+  border-color: var(--ifm-color-primary);
+  color: var(--ifm-color-primary);
+}
+
+.pillActive {
+  background: var(--ifm-color-primary);
+  border-color: var(--ifm-color-primary);
+  color: #fff;
+}
+
+.pillActive:hover {
+  color: #fff;
+}
+
+.resultBar {
+  font-size: 0.82rem;
+  color: var(--ifm-color-emphasis-700);
+  padding-top: 0.35rem;
+  border-top: 1px dashed var(--ifm-color-emphasis-200);
+}
+
+.resultHint {
+  margin-left: 0.4rem;
+}
+
+/* Responsive table wrapper (follows modern-web-guidance responsive-table) */
+.tableWrapper {
+  overflow: auto;
+  max-inline-size: 100%;
+  max-block-size: min(720px, 76vh);
+  container-type: inline-size;
+  border-radius: 14px;
+  border: 1px solid var(--ifm-color-emphasis-200);
+  background: var(--ifm-background-color);
+}
+
+.tableWrapper:focus-visible {
+  outline: 2px solid var(--ifm-color-primary);
+  outline-offset: 2px;
+}
+
+.table {
+  width: 100%;
+  margin: 0;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 0.84rem;
+  display: table;
+  --label-1: "Pin";
+  --label-2: "核心板网络";
+  --label-3: "T153MX 引脚 / 球号";
+  --label-4: "默认 IO 电源域";
+  --label-5: "OmniGate 底板用途";
+  --label-6: "芯片复用功能";
+}
+
+.table thead {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 2;
+}
+
+.table thead th {
+  padding: 0.68rem 0.72rem;
+  text-align: left;
+  font-weight: 700;
+  font-size: 0.79rem;
+  white-space: nowrap;
+  background: var(--ifm-color-emphasis-100);
+  color: var(--ifm-font-color-base);
+  border-bottom: 1px solid var(--ifm-color-emphasis-300);
+  border-right: 1px solid var(--ifm-color-emphasis-200);
+}
+
+.table thead th:first-child {
+  position: sticky;
+  inset-inline-start: 0;
+  z-index: 3;
+}
+
+.table tbody th,
+.table tbody td {
+  padding: 0.62rem 0.72rem;
+  vertical-align: top;
+  border-bottom: 1px solid var(--ifm-color-emphasis-200);
+  border-right: 1px solid var(--ifm-color-emphasis-100);
+  background: var(--ifm-background-color);
+}
+
+.table tbody tr:nth-child(even) th,
+.table tbody tr:nth-child(even) td {
+  background: var(--ifm-table-stripe-background, rgba(0, 0, 0, 0.02));
+}
+
+.table tbody th {
+  position: sticky;
+  inset-inline-start: 0;
+  z-index: 1;
+  font-weight: 700;
+  white-space: nowrap;
+  border-right: 1px solid var(--ifm-color-emphasis-200);
+}
+
+.pinCell {
+  display: table-cell;
+}
+
+.pinNum {
+  display: inline-block;
+  min-width: 1.7rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+
+.edgeTag {
+  margin-left: 0.3rem;
+  padding: 0.08rem 0.36rem;
+  font-size: 0.7rem;
+  font-weight: 600;
+  border-radius: 6px;
+  background: var(--ifm-color-emphasis-100);
+  color: var(--ifm-color-emphasis-700);
+}
+
+.monoCell {
+  white-space: nowrap;
+}
+
+.socCell {
+  white-space: nowrap;
+}
+
+.ballBadge {
+  display: inline-block;
+  margin-left: 0.4rem;
+  padding: 0.08rem 0.38rem;
+  font-size: 0.72rem;
+  font-family: var(--ifm-font-family-monospace);
+  border-radius: 6px;
+  background: var(--ifm-color-emphasis-100);
+  color: var(--ifm-color-emphasis-800);
+}
+
+/* Domain badges */
+.domainBadge {
+  display: inline-block;
+  padding: 0.18rem 0.5rem;
+  font-size: 0.74rem;
+  font-weight: 600;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.badge1v8 {
+  background: rgba(37, 99, 235, 0.12);
+  color: #1d4ed8;
+}
+
+.badge3v3 {
+  background: rgba(217, 119, 6, 0.14);
+  color: #b45309;
+}
+
+.badgePwr {
+  background: rgba(220, 38, 38, 0.13);
+  color: #b91c1c;
+}
+
+.badgeSys {
+  background: rgba(124, 58, 237, 0.13);
+  color: #6d28d9;
+}
+
+.badgeGnd {
+  background: rgba(100, 116, 139, 0.16);
+  color: #475569;
+}
+
+:global([data-theme='dark']) .badge1v8 {
+  background: rgba(96, 165, 250, 0.18);
+  color: #93c5fd;
+}
+
+:global([data-theme='dark']) .badge3v3 {
+  background: rgba(251, 191, 36, 0.18);
+  color: #fcd34d;
+}
+
+:global([data-theme='dark']) .badgePwr {
+  background: rgba(248, 113, 113, 0.2);
+  color: #fca5a5;
+}
+
+:global([data-theme='dark']) .badgeSys {
+  background: rgba(167, 139, 250, 0.2);
+  color: #c4b5fd;
+}
+
+:global([data-theme='dark']) .badgeGnd {
+  background: rgba(148, 163, 184, 0.2);
+  color: #cbd5e1;
+}
+
+/* Baseboard usage cell */
+.baseCell {
+  min-width: 14rem;
+}
+
+.baseNetLine {
+  margin-bottom: 0.2rem;
+}
+
+.baseNetCode {
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.ncTag {
+  display: inline-block;
+  padding: 0.08rem 0.42rem;
+  font-size: 0.72rem;
+  border-radius: 6px;
+  background: var(--ifm-color-emphasis-100);
+  color: var(--ifm-color-emphasis-600);
+}
+
+.baseUsageText {
+  font-size: 0.8rem;
+  line-height: 1.45;
+  color: var(--ifm-font-color-base);
+}
+
+.noteLine {
+  margin-top: 0.3rem;
+  padding: 0.24rem 0.45rem;
+  font-size: 0.75rem;
+  line-height: 1.4;
+  border-radius: 6px;
+  background: rgba(245, 158, 11, 0.12);
+  color: #92400e;
+}
+
+:global([data-theme='dark']) .noteLine {
+  background: rgba(245, 158, 11, 0.18);
+  color: #fde68a;
+}
+
+/* Chip Mux tags */
+.muxCell {
+  min-width: 17rem;
+}
+
+.muxList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
+
+.muxTag {
+  display: inline-block;
+  padding: 0.1rem 0.4rem;
+  font-size: 0.73rem;
+  font-family: var(--ifm-font-family-monospace);
+  border-radius: 5px;
+  border: 1px solid var(--ifm-color-emphasis-200);
+  background: var(--ifm-background-surface-color);
+  color: var(--ifm-color-emphasis-800);
+}
+
+.muxTagHit {
+  border-color: var(--ifm-color-primary);
+  background: color-mix(in srgb, var(--ifm-color-primary) 16%, transparent);
+  color: var(--ifm-color-primary-darker, var(--ifm-color-primary));
+  font-weight: 700;
+}
+
+.mutedDash {
+  color: var(--ifm-color-emphasis-500);
+}
+
+.emptyCell {
+  padding: 2rem 1rem !important;
+  text-align: center;
+  color: var(--ifm-color-emphasis-600);
+}
+
+@media (max-width: 768px) {
+  .statsBar {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Container-query stacked card mode for narrow screens (per responsive-table guide) */
+@container (width < 680px) {
+  .table,
+  .table thead,
+  .table tbody,
+  .table tr,
+  .table th,
+  .table td {
+    display: block;
+  }
+
+  .table thead {
+    display: none;
+  }
+
+  .table tr {
+    margin: 0.65rem;
+    border: 1px solid var(--ifm-color-emphasis-300);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+
+  .table tbody th {
+    position: sticky;
+    inset-block-start: 0;
+    inset-inline-start: auto;
+    z-index: 2;
+    background: var(--ifm-color-emphasis-100);
+    border-right: none;
+    border-bottom: 1px solid var(--ifm-color-emphasis-200);
+  }
+
+  .table tbody td {
+    border-right: none;
+    min-width: 0;
+    white-space: normal;
+  }
+
+  .table td:nth-child(2)::before {
+    content: var(--label-2) ": ";
+    font-weight: 700;
+    color: var(--ifm-color-emphasis-700);
+    margin-right: 0.35rem;
+  }
+
+  .table td:nth-child(3)::before {
+    content: var(--label-3) ": ";
+    font-weight: 700;
+    color: var(--ifm-color-emphasis-700);
+    margin-right: 0.35rem;
+  }
+
+  .table td:nth-child(4)::before {
+    content: var(--label-4) ": ";
+    font-weight: 700;
+    color: var(--ifm-color-emphasis-700);
+    margin-right: 0.35rem;
+  }
+
+  .table td:nth-child(5)::before {
+    content: var(--label-5) ": ";
+    display: block;
+    font-weight: 700;
+    color: var(--ifm-color-emphasis-700);
+    margin-bottom: 0.2rem;
+  }
+
+  .table td:nth-child(6)::before {
+    content: var(--label-6) ": ";
+    display: block;
+    font-weight: 700;
+    color: var(--ifm-color-emphasis-700);
+    margin-bottom: 0.25rem;
+  }
+}

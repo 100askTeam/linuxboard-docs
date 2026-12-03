@@ -1,0 +1,9 @@
+{
+  "label": "系统与应用开发",
+  "position": 5,
+  "link": {
+    "type": "generated-index",
+    "title": "系统与应用开发",
+    "description": "Ubuntu 24.04 编译主机搭建、Tina Linux 5.0 SDK 编译打包、Linux 交叉编译入门与 A7 + E907 异构 AMP Shell 开发。"
+  }
+}
