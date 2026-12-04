@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - master
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -34,20 +35,9 @@ jobs:
       - name: Check build output
         run: |
           echo "PWD=$(pwd)"
-          ls -lah
+          du -sh build
           ls -lah build
           find build -maxdepth 2 -type f | head -n 20
-
-      - name: Copy build to server via SSH
-        uses: appleboy/scp-action@v1
-        with:
-          host: ${{ secrets.HOST }}
-          username: ${{ secrets.USERNAME }}
-          password: ${{ secrets.PASSWORD }}
-          port: ${{ secrets.PORT }}
-          source: "build/**"
-          target: /www/wwwroot/dshanpi.100ask.net/
-          strip_components: 1
 
       # Popular action to deploy to GitHub Pages:
       # Docs: https://github.com/peaceiris/actions-gh-pages#%EF%B8%8F-docusaurus
@@ -58,3 +48,134 @@ jobs:
           # Build output to publish to the `gh-pages` branch:
           publish_dir: ./build
           cname: dshanpi.100ask.org
+
+      - name: Sync build to server via SSH (incremental)
+        timeout-minutes: 30
+        env:
+          SSH_HOST: ${{ secrets.HOST }}
+          SSH_USER: ${{ secrets.USERNAME }}
+          SSHPASS: ${{ secrets.PASSWORD }}
+          SSH_PORT: ${{ secrets.PORT }}
+          TARGET_DIR: /www/wwwroot/dshanpi.100ask.net/
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq sshpass rsync
+
+          PORT="${SSH_PORT:-22}"
+          SSH_OPTS="-p ${PORT} -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o ConnectTimeout=30 -o ServerAliveInterval=15 -o ServerAliveCountMax=4 -o TCPKeepAlive=yes"
+
+          echo "[DEPLOY] Testing SSH connection to ${SSH_USER}@${SSH_HOST}:${PORT}..."
+          sshpass -e ssh ${SSH_OPTS} "${SSH_USER}@${SSH_HOST}" "mkdir -p '${TARGET_DIR}'"
+
+          if sshpass -e ssh ${SSH_OPTS} "${SSH_USER}@${SSH_HOST}" "command -v rsync >/dev/null 2>&1"; then
+            echo "[DEPLOY] Remote rsync detected; running checksum-based incremental sync..."
+            for attempt in 1 2 3; do
+              echo "[DEPLOY] rsync attempt ${attempt}/3"
+              if sshpass -e rsync -rlz --checksum \
+                --no-perms --no-owner --no-group --omit-dir-times \
+                --partial --timeout=180 --stats --human-readable \
+                --skip-compress=glb/webp/png/jpg/jpeg/gif/zip/gz/woff2 \
+                --exclude='.user.ini' --exclude='.htaccess' --exclude='.well-known' \
+                -e "ssh ${SSH_OPTS}" \
+                build/ "${SSH_USER}@${SSH_HOST}:${TARGET_DIR}"; then
+                echo "[DEPLOY] Incremental rsync succeeded on attempt ${attempt}."
+                exit 0
+              fi
+              echo "[WARN] rsync attempt ${attempt} failed; retrying in 10s..."
+              sleep 10
+            done
+            echo "[ERROR] rsync failed after 3 attempts." >&2
+            exit 1
+          else
+            echo "[DEPLOY] Remote rsync unavailable; running chunked incremental tar-over-SSH sync..."
+            python3 - <<'PY'
+          import hashlib, os, shlex, subprocess, sys, time
+
+          host = os.environ["SSH_HOST"]
+          user = os.environ["SSH_USER"]
+          port = os.environ.get("SSH_PORT") or "22"
+          target = os.environ["TARGET_DIR"]
+          ssh_cmd = [
+              "sshpass", "-e", "ssh",
+              "-p", port,
+              "-o", "StrictHostKeyChecking=no",
+              "-o", "UserKnownHostsFile=/dev/null",
+              "-o", "ConnectTimeout=30",
+              "-o", "ServerAliveInterval=15",
+              "-o", "ServerAliveCountMax=4",
+              "-o", "TCPKeepAlive=yes",
+              f"{user}@{host}",
+          ]
+
+          # Collect remote file SHA-256 map so unchanged assets are skipped
+          remote_hashes = {}
+          probe = f"cd {shlex.quote(target)} && find . -type f -exec sha256sum {{}} + 2>/dev/null || true"
+          res = subprocess.run(ssh_cmd + [probe], capture_output=True, text=True, check=True)
+          for line in res.stdout.splitlines():
+              parts = line.split("  ", 1)
+              if len(parts) == 2:
+                  digest, rel = parts
+                  if rel.startswith("./"):
+                      rel = rel[2:]
+                  remote_hashes[rel] = digest
+
+          changed = []
+          total_bytes = 0
+          for root, _, files in os.walk("build"):
+              for fn in sorted(files):
+                  full = os.path.join(root, fn)
+                  rel = os.path.relpath(full, "build").replace("\\", "/")
+                  h = hashlib.sha256()
+                  with open(full, "rb") as f:
+                      for chunk in iter(lambda: f.read(65536), b""):
+                          h.update(chunk)
+                  if remote_hashes.get(rel) != h.hexdigest():
+                      sz = os.path.getsize(full)
+                      changed.append((rel, sz))
+                      total_bytes += sz
+
+          print(f"[DEPLOY] Changed/new files: {len(changed)} ({total_bytes / 1048576:.2f} MiB)")
+          if not changed:
+              print("[DEPLOY] Everything already up to date.")
+              sys.exit(0)
+
+          # Group changed files into <=20 MiB batches and upload with retries
+          max_batch = 20 * 1024 * 1024
+          batches, cur, cur_sz = [], [], 0
+          for rel, sz in changed:
+              if cur and cur_sz + sz > max_batch:
+                  batches.append((cur, cur_sz))
+                  cur, cur_sz = [], 0
+              cur.append(rel)
+              cur_sz += sz
+          if cur:
+              batches.append((cur, cur_sz))
+
+          remote_extract = f"tar -xzf - --no-same-owner --no-same-permissions -C {shlex.quote(target)}"
+          for idx, (batch, bsz) in enumerate(batches, 1):
+              ok = False
+              for attempt in range(1, 4):
+                  print(f"[DEPLOY] Batch {idx}/{len(batches)} ({len(batch)} files, {bsz / 1048576:.2f} MiB), attempt {attempt}/3...")
+                  list_file = f"/tmp/deploy-batch-{idx}.txt"
+                  with open(list_file, "w", encoding="utf-8", newline="\n") as lf:
+                      lf.write("\n".join(batch) + "\n")
+                  p_tar = subprocess.Popen(
+                      ["tar", "-C", "build", "-czf", "-", "--verbatim-files-from", "-T", list_file],
+                      stdout=subprocess.PIPE,
+                  )
+                  p_ssh = subprocess.Popen(ssh_cmd + [remote_extract], stdin=p_tar.stdout)
+                  p_tar.stdout.close()
+                  rc_ssh = p_ssh.wait()
+                  rc_tar = p_tar.wait()
+                  if rc_tar == 0 and rc_ssh == 0:
+                      ok = True
+                      break
+                  print(f"[WARN] Batch {idx} failed (tar={rc_tar}, ssh={rc_ssh}); retrying in 10s...")
+                  time.sleep(10)
+              if not ok:
+                  print(f"[ERROR] Batch {idx} failed after 3 attempts.", file=sys.stderr)
+                  sys.exit(1)
+          print("[DEPLOY] All incremental batches uploaded successfully.")
+          PY
+          fi
