@@ -1,5 +1,5 @@
 .explorerRoot {
-  container-type: inline-size;
+  container: t153-explorer / inline-size;
   margin: 0.25rem 0 0;
   border: 1px solid var(--ifm-color-emphasis-200);
   border-radius: 16px;
@@ -223,29 +223,23 @@
 
 .explorerLayout {
   display: grid;
-  grid-template-columns: minmax(0, 1.24fr) minmax(300px, 1fr);
+  grid-template-columns: minmax(0, 1fr);
   gap: 1.15rem;
   padding: 1.1rem;
   align-items: start;
 }
 
-@media (max-width: 920px) {
+@container t153-explorer (min-width: 740px) {
   .explorerLayout {
-    grid-template-columns: minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1.24fr) minmax(300px, 1fr);
   }
 }
 
-@supports (container-type: inline-size) {
-  @media (max-width: 920px) {
-    .explorerLayout {
-      grid-template-columns: minmax(0, 1.24fr) minmax(300px, 1fr);
-    }
-  }
-
-  @container (max-width: 740px) {
-    .explorerLayout {
-      grid-template-columns: minmax(0, 1fr);
-    }
+@container t153-explorer (max-width: 520px) {
+  .topBar,
+  .explorerLayout,
+  .selectorTray {
+    padding-inline: 0.8rem;
   }
 }
 
@@ -890,7 +884,7 @@
 
 .chipGrid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(170px, 100%), 1fr));
   gap: 0.45rem;
 }
 
@@ -972,4 +966,15 @@
   text-overflow: ellipsis;
   white-space: nowrap;
   flex: 1;
+}
+
+@media (pointer: coarse) {
+  .sideTabBtn,
+  .camBtn,
+  .filterTab,
+  .moduleChip,
+  .primaryLink,
+  .secondaryLink {
+    min-block-size: 44px;
+  }
 }
