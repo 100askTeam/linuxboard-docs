@@ -1,0 +1,464 @@
+.overviewCard {
+  display: grid;
+  grid-template-columns: 310px minmax(0, 1fr);
+  gap: 1.5rem;
+  align-items: center;
+  padding: 1.25rem 1.4rem;
+  margin: 1rem 0 1.65rem;
+  border-radius: 14px;
+  border: 1px solid var(--doc-table-border, #dce3ec);
+  background: var(--ifm-card-background-color, var(--ifm-background-surface-color));
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+}
+
+.overviewMedia {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.65rem;
+  padding: 0.85rem;
+  border-radius: 12px;
+  background-color: #f3faf7;
+  background-image: radial-gradient(rgba(15, 118, 110, 0.2) 1px, transparent 1px);
+  background-size: 14px 14px;
+  border: 1px solid var(--doc-table-divider, #edf1f6);
+}
+
+:global([data-theme='dark']) .overviewMedia {
+  background-color: #102026;
+  background-image: radial-gradient(rgba(45, 212, 191, 0.18) 1px, transparent 1px);
+}
+
+.overviewImg {
+  width: 270px;
+  height: auto;
+  object-fit: contain;
+  display: block;
+  filter: drop-shadow(0 10px 18px rgba(15, 23, 42, 0.18));
+}
+
+.dimTag {
+  font-size: 0.74rem;
+  font-weight: 600;
+  font-family: var(--ifm-font-family-monospace);
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  background: var(--ifm-background-color);
+  border: 1px solid var(--doc-table-border, #dce3ec);
+  color: var(--ifm-color-emphasis-800);
+}
+
+.overviewSpecs {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.overviewHeader {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.modelBadge {
+  padding: 0.16rem 0.52rem;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  border-radius: 6px;
+  background: #0f766e;
+  color: #ffffff;
+}
+
+.modelTitle {
+  font-size: 1.08rem;
+  color: var(--ifm-heading-color);
+}
+
+.specGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.65rem 1rem;
+}
+
+.specItem {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  padding: 0.58rem 0.75rem;
+  border-radius: 9px;
+  border: 1px solid var(--doc-table-divider, #edf1f6);
+  background: var(--ifm-background-color);
+}
+
+.specKey {
+  font-size: 0.73rem;
+  font-weight: 600;
+  color: var(--ifm-color-emphasis-600);
+}
+
+.specVal {
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--ifm-heading-color);
+  line-height: 1.38;
+}
+
+@media (max-width: 860px) {
+  .overviewCard {
+    grid-template-columns: 1fr;
+  }
+  .specGrid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.diagramFrame {
+  margin: 1.15rem 0 1.75rem;
+  padding: 1.15rem 1.15rem 0.85rem;
+  border-radius: 14px;
+  border: 1px solid var(--doc-table-border, #dce3ec);
+  background: #fbfdff;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+}
+
+:global([data-theme='dark']) .diagramFrame {
+  background: #121923;
+}
+
+.svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  font-family: var(--ifm-font-family-base);
+  text-rendering: geometricPrecision;
+  shape-rendering: geometricPrecision;
+}
+
+.caption {
+  margin-top: 0.65rem;
+  text-align: center;
+  font-size: 0.8rem;
+  color: var(--ifm-color-emphasis-700);
+}
+
+.boardContainer {
+  fill: #f0fdf8;
+  stroke: #0f766e;
+  stroke-width: 1.8;
+  stroke-dasharray: 6 4;
+}
+
+.boardTitle {
+  font-size: 13px;
+  font-weight: 700;
+  fill: #0f766e;
+}
+
+.boxSoc {
+  fill: #1e293b;
+  stroke: #0f172a;
+  stroke-width: 1.5;
+}
+
+.socHeading {
+  font-size: 15px;
+  font-weight: 800;
+  fill: #ffffff;
+}
+
+.subCoreA55 { fill: #0f766e; stroke: #5eead4; stroke-width: 1; }
+.subCoreGpu { fill: #2563eb; stroke: #93c5fd; stroke-width: 1; }
+.subCoreRcpu { fill: #7c3aed; stroke: #c4b5fd; stroke-width: 1; }
+.subCoreNpu { fill: #d97706; stroke: #fcd34d; stroke-width: 1; }
+
+.subCoreTitle { font-size: 12px; font-weight: 700; fill: #ffffff; }
+.subCoreSub { font-size: 10.5px; fill: #e2e8f0; }
+
+.boxBlue { fill: #eff6ff; stroke: #60a5fa; stroke-width: 1.3; }
+.boxBlueDashed { fill: #eff6ff; stroke: #3b82f6; stroke-width: 1.3; stroke-dasharray: 5 3; }
+.boxGreen { fill: #ecfdf5; stroke: #10b981; stroke-width: 1.3; }
+.boxAmber { fill: #fffbeb; stroke: #f59e0b; stroke-width: 1.3; }
+.boxRed { fill: #fef2f2; stroke: #f87171; stroke-width: 1.4; }
+.boxPurple { fill: #f5f3ff; stroke: #a78bfa; stroke-width: 1.3; }
+.boxExt { fill: #ffffff; stroke: #cbd5e1; stroke-width: 1.3; }
+
+.boxTitle,
+.boxTitleLeft { font-size: 13px; font-weight: 700; fill: #0f172a; }
+.boxSub,
+.boxSubLeft { font-size: 11px; fill: #475569; }
+.boxWarnLeft { font-size: 10.5px; font-weight: 600; fill: #b45309; }
+
+.lineBlue { stroke: #3b82f6; stroke-width: 1.7; }
+.lineGreen { stroke: #10b981; stroke-width: 1.7; }
+.lineAmber { stroke: #d97706; stroke-width: 1.7; }
+.lineRed { stroke: #ef4444; stroke-width: 1.8; }
+.linePurple { stroke: #8b5cf6; stroke-width: 1.7; }
+
+.arrowBlue { fill: #3b82f6; }
+.arrowGreen { fill: #10b981; }
+.arrowAmber { fill: #d97706; }
+.arrowRed { fill: #ef4444; }
+.arrowPurple { fill: #8b5cf6; }
+
+/* Interactive 40-Pin Header Diagram */
+.headerCard {
+  margin: 1rem 0 1.6rem;
+  padding: 1rem 1.15rem;
+  border-radius: 14px;
+  border: 1px solid var(--doc-table-border, #dce3ec);
+  background: var(--ifm-card-background-color, #ffffff);
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+}
+
+.headerTop {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  margin-bottom: 0.75rem;
+}
+
+.headerTitle {
+  font-size: 0.94rem;
+  font-weight: 800;
+  color: var(--ifm-heading-color);
+}
+
+.headerLegend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  font-size: 0.74rem;
+  color: var(--ifm-color-emphasis-700);
+}
+
+.legChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.legDot {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  display: inline-block;
+}
+
+.pinGridWrap {
+  overflow-x: auto;
+  padding-bottom: 0.35rem;
+}
+
+.pinGrid {
+  display: grid;
+  grid-template-columns: repeat(20, minmax(46px, 1fr));
+  gap: 4px;
+  min-width: 920px;
+  padding: 0.7rem;
+  border-radius: 10px;
+  background: #0d4b33;
+  border: 2px solid #093625;
+}
+
+.pinBtn {
+  appearance: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 6px 2px;
+  border-radius: 6px;
+  border: 1.5px solid rgba(255, 255, 255, 0.25);
+  background: rgba(15, 23, 42, 0.72);
+  color: #f8fafc;
+  cursor: pointer;
+  transition: transform 0.12s ease, border-color 0.12s ease;
+}
+
+.pinBtn:hover {
+  transform: translateY(-1px);
+  border-color: #ffffff;
+}
+
+.pinBtnActive {
+  border-color: #38bdf8;
+  box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.5);
+}
+
+.pinIdx {
+  font-size: 10px;
+  font-weight: 700;
+  opacity: 0.85;
+  font-family: var(--ifm-font-family-monospace);
+}
+
+.pinBall {
+  width: 12px;
+  height: 12px;
+  border-radius: 999px;
+  border: 2px solid #f8fafc;
+}
+
+.pinShort {
+  font-size: 9.5px;
+  font-weight: 700;
+  font-family: var(--ifm-font-family-monospace);
+  white-space: nowrap;
+}
+
+.pinDetailBar {
+  margin-top: 0.7rem;
+  padding: 0.58rem 0.8rem;
+  border-radius: 9px;
+  background: var(--ifm-color-emphasis-100);
+  font-size: 0.82rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.jumpTableBtn {
+  appearance: none;
+  border: 1px solid var(--ifm-color-primary);
+  background: var(--ifm-color-primary);
+  color: #ffffff;
+  font-size: 0.76rem;
+  font-weight: 700;
+  padding: 0.28rem 0.65rem;
+  border-radius: 7px;
+  cursor: pointer;
+}
+
+/* Mechanical Blueprint */
+.mechToolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  margin-bottom: 0.65rem;
+  padding-bottom: 0.55rem;
+  border-bottom: 1px solid var(--doc-table-border, #e2e8f0);
+}
+.mechToolbarTitle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--ifm-heading-color);
+}
+.mechBadge {
+  font-size: 0.7rem;
+  font-weight: 800;
+  padding: 0.16rem 0.5rem;
+  border-radius: 999px;
+  background: rgba(15, 118, 110, 0.12);
+  color: #0f766e;
+}
+.mechSwitch {
+  display: inline-flex;
+  gap: 4px;
+  padding: 3px;
+  border-radius: 9px;
+  background: var(--ifm-color-emphasis-100);
+  border: 1px solid var(--doc-table-border, #dce3ec);
+}
+.mechSwitchBtn {
+  appearance: none;
+  border: none;
+  background: transparent;
+  color: var(--ifm-color-emphasis-700);
+  font-size: 0.76rem;
+  font-weight: 700;
+  padding: 0.28rem 0.7rem;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+.mechSwitchBtnActive {
+  background: #0f766e;
+  color: #ffffff;
+}
+.mechBoard { fill: #f0fdf8; stroke: #0f766e; stroke-width: 2; }
+.mechOriginDot { fill: #dc2626; }
+.mechRearZone { fill: rgba(100, 116, 139, 0.08); stroke: #64748b; stroke-width: 1.2; stroke-dasharray: 4 3; }
+.mechRearCard { fill: rgba(2, 132, 199, 0.11); stroke: #0284c7; stroke-width: 1.4; stroke-dasharray: 5 3; }
+.mechSoc { fill: #e2e8f0; stroke: #475569; stroke-width: 1.6; }
+.mechConn { fill: #e2e8f0; stroke: #475569; stroke-width: 1.2; }
+.mechEth { fill: #dbeafe; stroke: #2563eb; stroke-width: 1.3; }
+.mechPwr { fill: #fee2e2; stroke: #dc2626; stroke-width: 1.3; }
+.mechTft { fill: #1e293b; stroke: #0284c7; stroke-width: 1.4; }
+.mechGpio { fill: #dcfce7; stroke: #15803d; stroke-width: 1.3; }
+.mechKey { fill: #fef3c7; stroke: #d97706; stroke-width: 1.1; }
+.mechHolePad { fill: #fde68a; stroke: #b45309; stroke-width: 1.3; }
+.mechSubHolePad { fill: #dbeafe; stroke: #2563eb; stroke-width: 1.2; stroke-dasharray: 3 2; }
+.mechHoleInner { fill: #ffffff; stroke: #475569; stroke-width: 1.1; }
+.mechCross { stroke: #b45309; stroke-width: 0.9; }
+.mechHoleId { font-size: 11px; font-weight: 700; font-variant-numeric: tabular-nums; fill: #92400e; }
+.mechLabel { font-size: 11.5px; font-weight: 700; fill: #0f172a; }
+.mechLabelLight { font-size: 11.5px; font-weight: 700; fill: #e0f2fe; }
+.mechLabelLightSub { font-size: 9.5px; font-weight: 600; fill: #93c5fd; }
+.mechLabelTiny { font-size: 10px; font-weight: 600; fill: #334155; }
+.dimExt { stroke: #94a3b8; stroke-width: 1; stroke-dasharray: 3 2; }
+.dimLine { stroke: #0f172a; stroke-width: 1.25; }
+.dimArrow { fill: #0f172a; }
+.dimPill { fill: #fbfdff; }
+.dimText { font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; fill: #0f172a; }
+.dimTextSub { font-size: 11px; font-weight: 600; font-variant-numeric: tabular-nums; fill: #334155; }
+.dimTiny { font-size: 10px; font-weight: 600; font-variant-numeric: tabular-nums; fill: #475569; }
+.termFootnote { font-size: 11px; font-weight: 600; font-variant-numeric: tabular-nums; fill: #475569; }
+.mechLegendBox { fill: #ffffff; stroke: #cbd5e1; stroke-width: 1.2; }
+.mechLegendTitle { font-size: 13px; font-weight: 700; fill: #0f172a; }
+.mechLegendRule { stroke: #e2e8f0; stroke-width: 1; }
+.mechLegendKey { font-size: 11px; font-weight: 700; fill: #475569; }
+.mechLegendVal { font-size: 11.5px; font-weight: 700; font-variant-numeric: tabular-nums; fill: #0f172a; }
+.mechLegendSub { font-size: 10.5px; font-weight: 500; font-variant-numeric: tabular-nums; fill: #475569; }
+
+:global([data-theme='dark']) .boardContainer { fill: rgba(15, 118, 110, 0.1); stroke: #2dd4bf; }
+:global([data-theme='dark']) .boardTitle { fill: #5eead4; }
+:global([data-theme='dark']) .boxBlue,
+:global([data-theme='dark']) .boxBlueDashed { fill: rgba(59, 130, 246, 0.14); stroke: #60a5fa; }
+:global([data-theme='dark']) .boxGreen { fill: rgba(16, 185, 129, 0.14); stroke: #34d399; }
+:global([data-theme='dark']) .boxAmber { fill: rgba(245, 158, 11, 0.14); stroke: #fbbf24; }
+:global([data-theme='dark']) .boxRed { fill: rgba(239, 68, 68, 0.16); stroke: #f87171; }
+:global([data-theme='dark']) .boxPurple { fill: rgba(139, 92, 246, 0.15); stroke: #a78bfa; }
+:global([data-theme='dark']) .boxExt { fill: #1b2432; stroke: #334155; }
+:global([data-theme='dark']) .boxTitle,
+:global([data-theme='dark']) .boxTitleLeft,
+:global([data-theme='dark']) .mechLabel,
+:global([data-theme='dark']) .mechLegendTitle,
+:global([data-theme='dark']) .mechLegendVal,
+:global([data-theme='dark']) .dimText { fill: #f1f5f9; }
+:global([data-theme='dark']) .boxSub,
+:global([data-theme='dark']) .boxSubLeft,
+:global([data-theme='dark']) .mechLabelTiny,
+:global([data-theme='dark']) .mechLegendKey,
+:global([data-theme='dark']) .mechLegendSub,
+:global([data-theme='dark']) .dimTextSub,
+:global([data-theme='dark']) .dimTiny,
+:global([data-theme='dark']) .termFootnote { fill: #cbd5e1; }
+:global([data-theme='dark']) .mechKey { fill: rgba(245, 158, 11, 0.22); stroke: #fbbf24; }
+:global([data-theme='dark']) .boxWarnLeft { fill: #fcd34d; }
+:global([data-theme='dark']) .mechBoard { fill: rgba(15, 118, 110, 0.15); stroke: #2dd4bf; }
+:global([data-theme='dark']) .mechBadge { background: rgba(45, 212, 191, 0.16); color: #5eead4; }
+:global([data-theme='dark']) .mechRearCard { fill: rgba(56, 189, 248, 0.16); stroke: #38bdf8; }
+:global([data-theme='dark']) .mechSoc,
+:global([data-theme='dark']) .mechConn { fill: #1e293b; stroke: #64748b; }
+:global([data-theme='dark']) .mechEth { fill: rgba(37, 99, 235, 0.24); stroke: #60a5fa; }
+:global([data-theme='dark']) .mechPwr { fill: rgba(220, 38, 38, 0.22); stroke: #f87171; }
+:global([data-theme='dark']) .mechGpio { fill: rgba(16, 185, 129, 0.2); stroke: #34d399; }
+:global([data-theme='dark']) .mechHoleInner { fill: #0f172a; stroke: #94a3b8; }
+:global([data-theme='dark']) .mechHoleId { fill: #fde68a; }
+:global([data-theme='dark']) .dimLine { stroke: #cbd5e1; }
+:global([data-theme='dark']) .dimArrow { fill: #cbd5e1; }
+:global([data-theme='dark']) .dimPill { fill: #121923; }
+:global([data-theme='dark']) .mechLegendBox { fill: #1b2432; stroke: #334155; }
+:global([data-theme='dark']) .mechLegendRule { stroke: #334155; }

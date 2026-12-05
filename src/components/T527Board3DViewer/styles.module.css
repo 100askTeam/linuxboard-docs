@@ -1,0 +1,291 @@
+.viewerCard {
+  container-type: inline-size;
+  margin: 1.15rem 0 1.75rem;
+  border-radius: 14px;
+  border: 1px solid var(--doc-table-border, #dce3ec);
+  background: var(--ifm-card-background-color, var(--ifm-background-surface-color));
+  box-shadow: 0 3px 12px rgba(15, 23, 42, 0.05);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.viewerCard:fullscreen {
+  margin: 0;
+  border-radius: 0;
+  border: none;
+  height: 100dvh;
+  width: 100dvw;
+}
+
+.viewerCard:fullscreen .stageWrap {
+  flex: 1 1 auto;
+  aspect-ratio: auto;
+  min-height: 0;
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.7rem 0.9rem;
+  border-bottom: 1px solid var(--doc-table-divider, #e8edf3);
+  background: var(--ifm-background-surface-color);
+}
+
+.presetGroup,
+.actionGroup {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.38rem;
+}
+
+.btn {
+  appearance: none;
+  border: 1px solid var(--doc-table-border, #cbd5e1);
+  background: var(--ifm-background-color);
+  color: var(--ifm-color-emphasis-800);
+  font-size: 0.8rem;
+  font-weight: 600;
+  padding: 0.34rem 0.68rem;
+  border-radius: 7px;
+  cursor: pointer;
+  line-height: 1.2;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.btn:hover {
+  border-color: var(--ifm-color-primary, #2e8555);
+  color: var(--ifm-color-primary, #2e8555);
+}
+
+.btn:focus-visible,
+.chip:focus-visible {
+  outline: 2px solid var(--ifm-color-primary, #2e8555);
+  outline-offset: 2px;
+}
+
+.btn.btnActive,
+.btn.btnActive:hover,
+.btn.btnActive:focus-visible {
+  background-color: var(--ifm-color-primary, #2e8555);
+  border-color: var(--ifm-color-primary, #2e8555);
+  color: #ffffff;
+}
+
+:global([data-theme='dark']) .btn.btnActive,
+:global([data-theme='dark']) .btn.btnActive:hover,
+:global([data-theme='dark']) .btn.btnActive:focus-visible {
+  background-color: var(--ifm-color-primary-dark, #21af90);
+  border-color: var(--ifm-color-primary-dark, #21af90);
+  color: #0b1220;
+}
+
+.stageWrap {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  min-height: 360px;
+  max-height: 600px;
+  background: #f4f7fb;
+  overflow: hidden;
+}
+
+:global([data-theme='dark']) .stageWrap {
+  background: #0f1722;
+}
+
+.canvasHost {
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+  touch-action: none;
+}
+
+.canvasHost:active {
+  cursor: grabbing;
+}
+
+.canvasHost canvas {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+}
+
+.overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(244, 247, 251, 0.86);
+  backdrop-filter: blur(4px);
+  z-index: 4;
+  padding: 1rem;
+}
+
+:global([data-theme='dark']) .overlay {
+  background: rgba(15, 23, 34, 0.86);
+}
+
+.loaderBox {
+  width: min(320px, 100%);
+  padding: 1rem 1.2rem;
+  border-radius: 12px;
+  background: var(--ifm-background-color);
+  border: 1px solid var(--doc-table-border, #dce3ec);
+  box-shadow: 0 6px 20px rgba(15, 23, 42, 0.08);
+  text-align: center;
+}
+
+.loaderTitle {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--ifm-heading-color);
+  margin-bottom: 0.55rem;
+}
+
+.progressTrack {
+  width: 100%;
+  height: 7px;
+  border-radius: 999px;
+  background: var(--doc-table-divider, #e2e8f0);
+  overflow: hidden;
+  margin-bottom: 0.5rem;
+}
+
+.progressBar {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--ifm-color-primary);
+  transition: width 0.15s ease;
+}
+
+.loaderSub {
+  font-size: 0.76rem;
+  color: var(--ifm-color-emphasis-700);
+}
+
+.focusBadge {
+  position: absolute;
+  left: 0.85rem;
+  bottom: 0.85rem;
+  max-width: calc(100% - 1.7rem);
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  padding: 0.52rem 0.78rem;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.12);
+  backdrop-filter: blur(6px);
+  pointer-events: none;
+  z-index: 3;
+}
+
+.focusBadge strong {
+  font-size: 0.82rem;
+  color: #0f172a;
+}
+
+.focusBadge span {
+  font-size: 0.75rem;
+  color: #475569;
+}
+
+:global([data-theme='dark']) .focusBadge {
+  background: rgba(15, 23, 34, 0.9);
+  border-color: rgba(148, 163, 184, 0.25);
+}
+
+:global([data-theme='dark']) .focusBadge strong {
+  color: #f1f5f9;
+}
+
+:global([data-theme='dark']) .focusBadge span {
+  color: #cbd5e1;
+}
+
+.focusBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.58rem 0.9rem;
+  border-top: 1px solid var(--doc-table-divider, #e8edf3);
+  background: var(--ifm-background-surface-color);
+}
+
+.focusLabel {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--ifm-color-emphasis-700);
+  margin-right: 0.15rem;
+}
+
+.chip {
+  appearance: none;
+  border: 1px solid var(--doc-table-border, #dce3ec);
+  background: var(--ifm-background-color);
+  color: var(--ifm-color-emphasis-800);
+  font-size: 0.76rem;
+  font-weight: 600;
+  padding: 0.24rem 0.6rem;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+}
+
+.chip:hover {
+  border-color: var(--ifm-color-primary);
+  color: var(--ifm-color-primary);
+}
+
+.chip.chipActive {
+  background-color: rgba(46, 133, 85, 0.14);
+  border-color: var(--ifm-color-primary, #2e8555);
+  color: var(--ifm-color-primary-darker, #205d3b);
+}
+
+:global([data-theme='dark']) .chip.chipActive {
+  background-color: rgba(37, 194, 160, 0.18);
+  color: #5eead4;
+}
+
+.statusBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+  padding: 0.5rem 0.9rem;
+  font-size: 0.76rem;
+  color: var(--ifm-color-emphasis-700);
+  border-top: 1px solid var(--doc-table-divider, #e8edf3);
+  background: var(--ifm-background-color);
+}
+
+.hint {
+  font-family: var(--ifm-font-family-monospace);
+  opacity: 0.85;
+}
+
+@container (max-width: 620px) {
+  .stageWrap {
+    aspect-ratio: 4 / 3;
+    min-height: 280px;
+  }
+  .toolbar {
+    padding: 0.55rem 0.65rem;
+  }
+  .btn {
+    font-size: 0.75rem;
+    padding: 0.28rem 0.55rem;
+  }
+  .hint {
+    display: none;
+  }
+}

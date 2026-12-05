@@ -166,7 +166,7 @@ const config = {
           },
           {
             type: 'dropdown',
-            label: 'T(A)527系列',
+            label: 'T527系列',
             position: 'left',
             items: [
               {
@@ -174,11 +174,6 @@ const config = {
               sidebarId: 't527Sidebar',
               label: 'T527-AvaotaA1',
               },
-              {
-              type: 'docSidebar',
-              sidebarId: 'a527Sidebar',
-              label: 'A527-AvaotaA1',
-              },                           
             ],
           },
           {

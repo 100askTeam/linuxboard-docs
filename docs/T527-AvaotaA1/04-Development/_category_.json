@@ -1,0 +1,9 @@
+{
+  "label": "系统与 SDK 开发",
+  "position": 5,
+  "link": {
+    "type": "generated-index",
+    "title": "系统与 SDK 开发",
+    "description": "Ubuntu 24.04 编译主机搭建、全志 T527 Tina 5.0 AIoT SDK 源码配置编译、aarch64 交叉编译入门以及异构协处理器（NPU / E906 / DSP）开发指南。"
+  }
+}

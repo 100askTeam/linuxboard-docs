@@ -1,0 +1,9 @@
+{
+  "label": "板载外设验证",
+  "position": 4,
+  "link": {
+    "type": "generated-index",
+    "title": "板载外设验证",
+    "description": "双千兆以太网、Wi-Fi 6 / 蓝牙 5.4、板载 CAN、HDMI 2.0 / DP / 1.14\" IPS / MIPI CSI、USB 3.0 / TF 卡 / 按键及音频 RGB 红外实板验证指南。"
+  }
+}

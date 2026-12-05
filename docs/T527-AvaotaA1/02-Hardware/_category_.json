@@ -1,0 +1,9 @@
+{
+  "label": "硬件手册与结构尺寸",
+  "position": 3,
+  "link": {
+    "type": "generated-index",
+    "title": "硬件手册与结构尺寸",
+    "description": "Avaota-A1 v1.7 一体化单板计算机硬件规格、双 PMIC 电源与 IO 电压域、120-Pin 扩展引脚总表、整板 3D 视图与结构尺寸。"
+  }
+}
