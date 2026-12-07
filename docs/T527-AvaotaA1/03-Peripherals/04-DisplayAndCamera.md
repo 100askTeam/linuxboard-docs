@@ -43,8 +43,8 @@ done
 ```
 
 > **多屏架构与时钟隔离（出厂默认固件已优化）**：
-> - **4 路独立 Video PLL 隔离**：出厂设备树已为四路显示链路分配独立时钟源——**`PLL_VIDEO0` → MIPI DSI**、**`PLL_VIDEO1` → DisplayPort (`&drm_edp`)**、**`PLL_VIDEO2` → HDMI 2.0 (`&hdmi`)**、**`PLL_VIDEO3` → DE 显示引擎**，彻底消除早期多屏同显争抢时钟导致的闪屏与黑屏问题。
-> - **Xorg + Fluxbox 多屏桌面与自动热插拔**：开机默认拉起 Xorg 图形环境，由 `avaota-xrandr-setup` 与 `avaota-display-hotplug` 自动管理多屏布局（**外接 HDMI / DP 优先作为主屏，多屏接入时自动横向扩展**），并自动通过 `xinput` 变换矩阵将 `FPC1` 上的 Goodix **`GT911`** 电容触摸（`&twi4` `0x14`，`irq=PB12`，`reset=PB11`）精准映射到 **`DSI-1`** 输出区域。可通过 `DISPLAY=:0 xrandr` 查看实时多屏拓扑。
+> - **4 路独立 Video PLL 隔离**：出厂设备树为四路显示链路分配了独立时钟源——**`PLL_VIDEO0` → MIPI DSI**、**`PLL_VIDEO1` → DisplayPort (`&drm_edp`)**、**`PLL_VIDEO2` → HDMI 2.0 (`&hdmi`)**、**`PLL_VIDEO3` → DE 显示引擎**，避免多屏同显争抢时钟导致闪屏。
+> - **Xorg + Fluxbox 多屏桌面与自动热插拔**：开机默认拉起 Xorg 图形环境，由 `avaota-xrandr-setup` 与 `avaota-display-hotplug` 自动管理多屏布局（**外接 HDMI / DP 优先作为主屏，多屏接入时自动横向扩展**），并通过 `xinput` 变换矩阵将 `FPC1` 上的 Goodix **`GT911`** 电容触摸（`&twi4` `0x14`，`irq=PB12`，`reset=PB11`）绑定到 **`DSI-1`** 输出区域。可通过 `DISPLAY=:0 xrandr` 查看当前多屏拓扑。
 > - `FPC1` MIPI DSI 面板适配参考 `bsp/drivers/drm/panel/d320fpc2403.c`（`&dsi0combophy` / `&dsi1combophy`）。
 
 ---
@@ -93,7 +93,7 @@ dd if=/dev/zero of=/dev/fbX bs=1024 count=64
 
 ### 摄像头节点与全志 VIN 采图验证
 
-接入兼容的 MIPI 摄像头模组（如 OV13850 等传感器）并在设备树 `vind0` / `sensor` 节点中启用后，可使用标准 V4L2 或 Tina 5.0 内置全志 VIN 测试工具 **`csi_test_mplane`** / **`csi_test_usrptr`** 进行采图验证。出厂默认固件内置 **`/etc/init.d/S91camera`** 单次静默 I2C 探测脚本（仅在 `TWI3` 检测到对应从机响应时才加载传感器模块，空板不接摄像头时零报错、不刷屏）：
+接入兼容的 MIPI 摄像头模组（如 OV13850 等传感器）并在设备树 `vind0` / `sensor` 节点中启用后，可使用标准 V4L2 或 Tina 5.0 内置全志 VIN 测试工具 **`csi_test_mplane`** / **`csi_test_usrptr`** 进行采图验证。出厂固件内置 **`/etc/init.d/S91camera`** 单次静默 I2C 探测脚本（仅在 `TWI3` 检测到对应从机响应时才加载传感器模块，未接摄像头时不会反复打印 I2C 报错）：
 
 ```bash
 # 1. 扫描 TWI3 总线（确认传感器 I2C 通信正常）

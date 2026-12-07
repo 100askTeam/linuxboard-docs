@@ -697,3 +697,125 @@
 :global([data-theme='dark']) .svgCardGreen { fill: #0e2920; stroke: #34d399; }
 :global([data-theme='dark']) .svgErrText { fill: #fca5a5; }
 :global([data-theme='dark']) .svgOkText { fill: #6ee7b7; }
+
+/* Domain-focused visual showcase & real HTML5 video demo card */
+.gpuHeroBanner {
+  display: grid;
+  grid-template-columns: 280px minmax(0, 1fr);
+  gap: 1.05rem;
+  align-items: center;
+  margin-bottom: 1.15rem;
+  padding: 0.85rem;
+  border-radius: 11px;
+  border: 1px solid var(--t527-divider);
+  background: var(--t527-surface-muted);
+}
+
+@container (max-width: 640px) {
+  .gpuHeroBanner {
+    grid-template-columns: 1fr;
+  }
+}
+
+.captureImg {
+  width: 100%;
+  height: auto;
+  display: block;
+  aspect-ratio: 5 / 3;
+  object-fit: cover;
+  border-radius: 8px;
+  border: 1px solid var(--t527-border);
+  background: #0d1421;
+}
+
+.captureCaption {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.captureTitle {
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--t527-text);
+}
+
+.captureMeta {
+  font-size: 0.78rem;
+  font-family: var(--ifm-font-family-monospace);
+  color: var(--t527-muted);
+  line-height: 1.55;
+}
+
+.videoStage {
+  position: relative;
+  border-radius: 11px;
+  overflow: hidden;
+  border: 1px solid var(--t527-border);
+  background: #090e17;
+  box-shadow: 0 6px 20px rgba(15, 23, 42, 0.14);
+}
+
+.videoEl {
+  width: 100%;
+  display: block;
+  aspect-ratio: 16 / 9;
+  background: #090e17;
+  max-height: 460px;
+}
+
+.videoMetaStrip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.55rem 0.9rem;
+  margin-top: 0.85rem;
+  padding: 0.75rem 0.9rem;
+  border-radius: 10px;
+  border: 1px solid var(--t527-divider);
+  background: var(--t527-surface-muted);
+}
+
+.videoPills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.videoPillTeal {
+  font-size: 0.73rem;
+  font-weight: 700;
+  font-family: var(--ifm-font-family-monospace);
+  padding: 0.2rem 0.55rem;
+  border-radius: 999px;
+  background: var(--t527-teal-soft);
+  color: var(--t527-teal);
+}
+
+.videoPillBlue {
+  font-size: 0.73rem;
+  font-weight: 700;
+  font-family: var(--ifm-font-family-monospace);
+  padding: 0.2rem 0.55rem;
+  border-radius: 999px;
+  background: var(--t527-blue-soft);
+  color: var(--t527-blue);
+}
+
+.videoPillAmber {
+  font-size: 0.73rem;
+  font-weight: 700;
+  font-family: var(--ifm-font-family-monospace);
+  padding: 0.2rem 0.55rem;
+  border-radius: 999px;
+  background: var(--t527-amber-soft);
+  color: var(--t527-amber);
+}
+
+.videoNote {
+  margin: 0.65rem 0 0;
+  font-size: 0.8rem;
+  color: var(--t527-muted);
+  line-height: 1.55;
+}

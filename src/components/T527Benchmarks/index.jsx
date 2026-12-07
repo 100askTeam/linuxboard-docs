@@ -1,7 +1,15 @@
 import React, { useEffect, useId, useRef, useState } from 'react';
+import useBaseUrl from '@docusaurus/useBaseUrl';
 import styles from './styles.module.css';
 
 const VPU_DATA = [
+  {
+    label: '720p H.264 硬件编码',
+    sub: 'libvencoder · 180f 实机流',
+    fps: 200.9,
+    detail: '0.896s / 180f · High@4.1',
+    fillClass: 'fillAmber',
+  },
   {
     label: '1080p H.265 硬解',
     sub: '1920×1080 · omxhevcvideodec',
@@ -17,10 +25,10 @@ const VPU_DATA = [
     fillClass: 'fillTeal',
   },
   {
-    label: '4K H.265 硬解',
-    sub: '3840×2160 · omxhevcvideodec',
-    fps: 61.3,
-    detail: '1.956s / 120f · CPU 2.1%',
+    label: '4K H.265 纯硬解',
+    sub: '3840×2160 · libvdecoder',
+    fps: 71.8,
+    detail: '6.686s / 480f · CPU ~2.0%',
     fillClass: 'fillBlue',
   },
   {
@@ -31,17 +39,17 @@ const VPU_DATA = [
     fillClass: 'fillBlue',
   },
   {
+    label: '4K H.265 零拷贝播放',
+    sub: 'DMA-BUF → Mali-G57 EGL (1080p)',
+    fps: 42.9,
+    detail: '11.190s / 480f · CPU 2.5%',
+    fillClass: 'fillEmerald',
+  },
+  {
     label: '4K H.264 实屏播放',
     sub: '3840×2160 → xvimagesink',
     fps: 35.0,
     detail: '3.428s / 120f · CPU 11.4%',
-    fillClass: 'fillEmerald',
-  },
-  {
-    label: '4K H.265 实屏播放',
-    sub: '3840×2160 → xvimagesink',
-    fps: 29.7,
-    detail: '4.038s / 120f · CPU 9.6%',
     fillClass: 'fillEmerald',
   },
   {
@@ -53,10 +61,34 @@ const VPU_DATA = [
   },
   {
     label: '4K H.264 硬编',
-    sub: 'demoVencoder -f 0 · 12 Mbps (含读盘)',
+    sub: 'demoVencoder · 12 Mbps',
     fps: 17.5,
     detail: '0.286s / 5f · CPU 6.2%',
     fillClass: 'fillAmber',
+  },
+];
+
+const VIPLITE_PURE_NPU = [
+  {
+    label: 'MobileNetV2 分类',
+    sub: 'mobilenet_v2.nb · 224×224 · Pool 1.15 MB',
+    fps: 345.8,
+    detail: '均值 2.89 ms · 最小 2.75 ms',
+    fillClass: 'fillTeal',
+  },
+  {
+    label: 'YOLOv3 目标检测',
+    sub: '4.0.0_Beta.nb · 640×384 YUV · Pool 2.80 MB',
+    fps: 87.4,
+    detail: '均值 11.45 ms · 最小 11.34 ms',
+    fillClass: 'fillPurple',
+  },
+  {
+    label: 'YOLOv5s 目标检测',
+    sub: 'yolov5s-sim-640.nb · 640×640 · Pool 6.75 MB',
+    fps: 16.8,
+    detail: '均值 59.56 ms · 最小 59.37 ms',
+    fillClass: 'fillBlue',
   },
 ];
 
@@ -114,9 +146,9 @@ const SUMMARY_ROWS = [
   { unit: 'Mali-G57 GPU', item: 'glmark2-es2 (7 场景 X11)', metric: '综合 417 分 · 峰值 507 FPS', cpu: '10.9%', status: '通过' },
   { unit: 'VIP9000 NPU', item: 'YOLOv3 (640×384, 5 轮均值)', metric: '45.5 ms (最小 44.4 ms)', cpu: '9.4%', status: '通过' },
   { unit: 'VIP9000 NPU', item: 'FaceDet+5pt (480×480, 5 轮)', metric: '152.8 ms (检出 3 人脸)', cpu: '10.3%', status: '通过' },
-  { unit: 'CedarX VPU', item: '4K H.265 纯硬解 (120 帧)', metric: '61.3 FPS (1.96 s)', cpu: '2.1%', status: '通过' },
+  { unit: 'CedarX VPU', item: '4K H.265 纯硬解 (480 帧)', metric: '71.8 FPS (6.69 s)', cpu: '~2.0%', status: '通过' },
   { unit: 'CedarX VPU', item: '4K H.264 纯硬解 (120 帧)', metric: '48.5 FPS (2.47 s)', cpu: '2.2%', status: '通过' },
-  { unit: 'CedarX + Xv', item: '4K H.265 / H.264 实屏播放', metric: '29.7 / 35.0 FPS 流畅播完', cpu: '9.6% / 11.4%', status: '通过' },
+  { unit: 'CedarX + EGL', item: '4K H.265 DMA-BUF 零拷贝播放', metric: '42.9 FPS (1080p 全屏)', cpu: '2.5%', status: '通过' },
   { unit: 'CedarX VPU', item: '1080p / 4K H.264 硬编码', metric: '61.2 / 17.5 FPS (含 YUV I/O)', cpu: '6.2%', status: '通过' },
 ];
 
@@ -175,7 +207,7 @@ export function T527ComputeBenchmarks() {
     }
   };
 
-  const maxVpuFps = 200;
+  const maxVpuFps = 215;
   const maxGpuFps = 540;
   const summaryCaptionId = `${uid}-summary-cap`;
 
@@ -208,12 +240,12 @@ export function T527ComputeBenchmarks() {
         <div className={styles.kpiCard}>
           <span className={styles.kpiLabel}>VIP9000 NPU 推理</span>
           <span className={`${styles.kpiValue} ${styles.kpiValuePurple}`}>45.5 ms</span>
-          <span className={styles.kpiSub}>YOLOv3 640×384 端到端均值 · CPU 9.4%</span>
+          <span className={styles.kpiSub}>YOLOv3 640×384 单次运行均值 · CPU 9.4%</span>
         </div>
         <div className={styles.kpiCard}>
           <span className={styles.kpiLabel}>4K H.265 硬件解码</span>
-          <span className={`${styles.kpiValue} ${styles.kpiValueBlue}`}>61.3 FPS</span>
-          <span className={styles.kpiSub}>3840×2160 达 4K@60 · CPU 仅 2.1%</span>
+          <span className={`${styles.kpiValue} ${styles.kpiValueBlue}`}>71.8 FPS</span>
+          <span className={styles.kpiSub}>3840×2160 纯硬解 · 零拷贝播放 CPU 2.5%</span>
         </div>
         <div className={styles.kpiCard}>
           <span className={styles.kpiLabel}>满载核心温度</span>
@@ -260,7 +292,7 @@ export function T527ComputeBenchmarks() {
       >
         <div className={styles.panelBody}>
           <p className={styles.sectionIntro}>
-            通过 <code>gst-launch-1.0</code>（全志 OpenMAX <code>omxh264dec</code> / <code>omxhevcvideodec</code>）与 <code>demoVencoder</code> 实测 1080p / 4K 编解码吞吐；纯硬解期间 8 核 CPU 总占用仅 <strong>2.1%–4.2%</strong>，确认完整卸载至 CedarX 硬件引擎（红色虚线为 30 / 60 FPS 实时基准线）。
+            通过 <code>gst-launch-1.0</code>（全志 OpenMAX <code>omxh264dec</code> / <code>omxhevcvideodec</code>）与 <code>demoVencoder</code> 测得 720p / 1080p / 4K 编解码吞吐；纯硬解阶段 8 核 CPU 占用 <strong>2.1%–4.2%</strong>（红色虚线为 30 / 60 FPS 参考线）。
           </p>
           <div className={styles.barChartWrap}>
             {VPU_DATA.map((row) => {
@@ -362,7 +394,7 @@ export function T527ComputeBenchmarks() {
 
                 <div className={styles.runsWrap}>
                   <span className={styles.runsCaption}>
-                    连续 5 轮端到端耗时（最小 {m.minMs} · CPU 占用 {m.cpu}）
+                    连续 5 轮完整耗时（最小 {m.minMs} · CPU 占用 {m.cpu}）
                   </span>
                   <div className={styles.runDotsRow}>
                     {m.runs.map((val, i) => (
@@ -405,7 +437,7 @@ export function T527ComputeBenchmarks() {
       >
         <div className={styles.panelBody}>
           <p className={styles.sectionIntro}>
-            在连续完成 GPU 7 场景 + NPU 10 轮推理 + 1080p/4K 硬编解码测试后（室温环境、未接风扇），立即读取 <code>/sys/class/thermal/thermal_zone*</code> 各温区实测温度（均低于 <strong>50 ℃</strong>，距离降频阈值余量充足）：
+            连续完成 GPU、NPU 与 1080p/4K 编解码测试后（室温、未接风扇），读取 <code>/sys/class/thermal/thermal_zone*</code> 各温区温度（均在 <strong>50 ℃</strong> 以内）：
           </p>
           <div className={styles.thermalGrid}>
             {THERMAL_DATA.map((z) => (
@@ -494,7 +526,7 @@ export function T527MediaPipelineDiagram() {
         <rect x="564" y="18" width="380" height="74" rx="10" className={styles.svgCard} />
         <text x="580" y="42" className={styles.svgTitle}>Mali-G57 硬件加速 → 双屏合成输出</text>
         <text x="580" y="61" className={styles.svgMono}>507 FPS 峰值 · 综合 417 分 · CPU 10.9%</text>
-        <text x="580" y="79" className={styles.svgSub}>4 路独立 Video PLL：HDMI 2.0 / DP / MIPI DSI 零闪屏</text>
+        <text x="580" y="79" className={styles.svgSub}>4 路独立 Video PLL：HDMI 2.0 / DP / MIPI DSI 独立时钟</text>
 
         {/* Row 2: NPU */}
         <rect x="16" y="118" width="188" height="74" rx="10" className={styles.svgCard} />
@@ -537,8 +569,8 @@ export function T527MediaPipelineDiagram() {
 
         <rect x="564" y="218" width="380" height="74" rx="10" className={styles.svgCard} />
         <text x="580" y="242" className={styles.svgTitle}>4K 硬件解码播放 + H.264 硬件编码</text>
-        <text x="580" y="261" className={styles.svgMono}>4K H.265 61.3 FPS · H.264 48.5 FPS (CPU 2.1%)</text>
-        <text x="580" y="279" className={styles.svgSub}>xvimagesink 实屏流畅播放 · 4K/1080p H.264 硬编通过</text>
+        <text x="580" y="261" className={styles.svgMono}>4K H.265 纯硬解 71.8 FPS · 零拷贝 42.9 FPS</text>
+        <text x="580" y="279" className={styles.svgSub}>DMA-BUF → Mali-G57 EGL 播放 (CPU 2.5%) · H.264 硬件编码</text>
       </svg>
       <figcaption className={styles.caption}>图：T527-AvaotaA1 实测验证的 GPU / NPU / CedarX 4K 视频硬件加速数据通路</figcaption>
     </figure>
@@ -608,5 +640,483 @@ export function Cn2AudioPinoutErrata() {
         图：v1.7 硬件 CN2（星坤 PJ-327A0-SMT / LCSC C381135）实装焊盘网络与标准 CTIA 正确接法对比
       </figcaption>
     </figure>
+  );
+}
+
+/**
+ * Focused Mali-G57 GPU Benchmark & Live Shader Capture Card (for 04-GpuDevelopment.md)
+ */
+export function T527GpuBenchmarkCard() {
+  const captureUrl = useBaseUrl('/img/t527-gles-shader-capture.png');
+  const maxGpuFps = 540;
+  const rows = [
+    ...GPU_DATA,
+    { label: 't527_gles_demo', sub: '本文 GLES 3.1 波纹着色器 (800×480)', fps: 210.2, ms: '4.757 ms', highlight: true },
+  ];
+
+  return (
+    <section className={styles.benchRoot} aria-label="Mali-G57 GPU 实测与着色器渲染效果">
+      <div className={styles.benchHeader}>
+        <div className={styles.benchHeaderLeft}>
+          <div className={styles.benchTitleRow}>
+            <span className={styles.benchBadge}>GPU 实测</span>
+            <h3 className={styles.benchTitle}>Mali-G57 (Panfrost) OpenGL ES 3.1 帧率与效果</h3>
+          </div>
+          <span className={styles.benchMeta}>
+            Mesa 22.2.2 · /dev/dri/card0 &amp; renderD128 · Xorg 1920×1080 + DSI 1024×768
+          </span>
+        </div>
+        <div className={styles.envPills}>
+          <span className={styles.envPill}>峰值 507 FPS</span>
+          <span className={styles.envPill}>glmark2 417 分</span>
+          <span className={styles.envPill}>CPU 10.9%</span>
+        </div>
+      </div>
+
+      <div className={styles.panelBody}>
+        <figure className={styles.gpuHeroBanner}>
+          <img
+            src={captureUrl}
+            alt="T527-AvaotaA1 Mali-G57 运行 t527_gles_demo 效果图"
+            className={styles.captureImg}
+            loading="lazy"
+          />
+          <figcaption className={styles.captureCaption}>
+            <span className={styles.captureTitle}>t527_gles_demo.c 运行效果图</span>
+            <div className={styles.videoPills}>
+              <span className={styles.videoPillTeal}>Mali-G57 (Panfrost)</span>
+              <span className={styles.videoPillBlue}>OpenGL ES 3.1</span>
+              <span className={styles.videoPillAmber}>800×480 · 210.2 FPS</span>
+            </div>
+            <span className={styles.captureMeta}>
+              GLSL #version 300 es 实时分形波纹着色器 · 180 帧耗时 0.856 s · Mesa 22.2.2 · Xorg :0
+            </span>
+          </figcaption>
+        </figure>
+
+        <div className={styles.barChartWrap}>
+          {rows.map((row) => {
+            const pct = Math.min(100, (row.fps / maxGpuFps) * 100);
+            return (
+              <div key={row.label} className={styles.barRow}>
+                <div className={styles.barLabelCol}>
+                  <span className={styles.barLabel}>{row.label}</span>
+                  <span className={styles.barSubLabel}>{row.sub}</span>
+                </div>
+                <div className={styles.barTrack} aria-hidden="true">
+                  <div
+                    className={`${styles.barFill} ${row.highlight ? styles.fillPurple : styles.fillTeal}`}
+                    style={{ width: `${pct.toFixed(1)}%` }}
+                  />
+                </div>
+                <div className={styles.barMetricCol}>
+                  <span className={styles.metricPrimary}>{row.fps} FPS</span>
+                  <span className={styles.metricSecondary}>FrameTime {row.ms}</span>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/**
+ * Focused VIP9000 NPU Benchmark Card (Pure VIPLite FPS vs End-to-End AWNN, for 05-NpuDevelopment.md)
+ */
+export function T527NpuBenchmarkCard() {
+  const uid = useId();
+  const [active, setActive] = useState('pure');
+  const tabRefs = useRef([]);
+  const panelRefs = useRef({});
+  const npuTabs = [
+    { id: 'pure', label: 'VIPLite 纯 NPU 推理帧率（3 模型实测）' },
+    { id: 'awnn', label: 'AWNN 检测例程耗时与置信度' },
+  ];
+
+  useEffect(() => {
+    for (const t of npuTabs) {
+      const el = panelRefs.current[t.id];
+      if (!el) continue;
+      if (active === t.id) el.removeAttribute('hidden');
+      else el.setAttribute('hidden', 'until-found');
+    }
+  }, [active]);
+
+  useEffect(() => {
+    const cleanups = [];
+    for (const t of npuTabs) {
+      const el = panelRefs.current[t.id];
+      if (!el) continue;
+      const handler = () => setActive(t.id);
+      el.addEventListener('beforematch', handler);
+      cleanups.push(() => el.removeEventListener('beforematch', handler));
+    }
+    return () => cleanups.forEach((fn) => fn());
+  }, []);
+
+  const onKeyDown = (e, idx) => {
+    let next = idx;
+    if (e.key === 'ArrowRight') next = (idx + 1) % npuTabs.length;
+    else if (e.key === 'ArrowLeft') next = (idx - 1 + npuTabs.length) % npuTabs.length;
+    else if (e.key === 'Home') next = 0;
+    else if (e.key === 'End') next = npuTabs.length - 1;
+    else return;
+    e.preventDefault();
+    setActive(npuTabs[next].id);
+    tabRefs.current[next]?.focus();
+  };
+
+  return (
+    <section className={styles.benchRoot} aria-label="VIP9000 NPU 推理基准数据">
+      <div className={styles.benchHeader}>
+        <div className={styles.benchHeaderLeft}>
+          <div className={styles.benchTitleRow}>
+            <span className={styles.benchBadge}>NPU 实测</span>
+            <h3 className={styles.benchTitle}>VIP9000 (2 TOPS) 多模型实机推理基准</h3>
+          </div>
+          <span className={styles.benchMeta}>
+            vipcore.ko (/dev/vipcore) · 696 MHz (VF3) · VIPLite v1.13.0 · HW CID 0x10000016
+          </span>
+        </div>
+        <div className={styles.envPills}>
+          <span className={styles.envPill}>MobileNetV2 2.89 ms</span>
+          <span className={styles.envPill}>YOLOv3 11.45 ms</span>
+          <span className={styles.envPill}>YOLOv5s 59.56 ms</span>
+        </div>
+      </div>
+
+      <div role="tablist" aria-label="NPU 测试维度切换" className={styles.tabList}>
+        {npuTabs.map((t, idx) => {
+          const selected = active === t.id;
+          return (
+            <button
+              key={t.id}
+              ref={(el) => { tabRefs.current[idx] = el; }}
+              id={`${uid}-npu-${t.id}`}
+              type="button"
+              role="tab"
+              aria-selected={selected}
+              tabIndex={selected ? 0 : -1}
+              className={styles.tabBtn}
+              onClick={() => setActive(t.id)}
+              onKeyDown={(e) => onKeyDown(e, idx)}
+            >
+              {t.label}
+            </button>
+          );
+        })}
+      </div>
+
+      <div
+        ref={(el) => { panelRefs.current.pure = el; }}
+        role="tabpanel"
+        aria-labelledby={`${uid}-npu-pure`}
+        tabIndex={active === 'pure' ? 0 : undefined}
+        hidden={active !== 'pure'}
+        className={styles.panelHost}
+      >
+        <div className={styles.panelBody}>
+          <p className={styles.sectionIntro}>
+            运行本页 <code>t527_viplite_demo.c</code> 加载 <code>.nb</code> 量化模型，预热 1 轮后连续调用 <code>vip_run_network()</code> 测得的<strong>纯 NPU 推理帧率</strong>（不含重复加载模型耗时）：
+          </p>
+          <div className={styles.barChartWrap}>
+            {VIPLITE_PURE_NPU.map((row) => {
+              const pct = Math.min(100, (row.fps / 360) * 100);
+              return (
+                <div key={row.label} className={styles.barRow}>
+                  <div className={styles.barLabelCol}>
+                    <span className={styles.barLabel}>{row.label}</span>
+                    <span className={styles.barSubLabel}>{row.sub}</span>
+                  </div>
+                  <div className={styles.barTrack} aria-hidden="true">
+                    <div
+                      className={`${styles.barFill} ${styles[row.fillClass]}`}
+                      style={{ width: `${pct.toFixed(1)}%` }}
+                    />
+                  </div>
+                  <div className={styles.barMetricCol}>
+                    <span className={styles.metricPrimary}>{row.fps.toFixed(1)} FPS</span>
+                    <span className={styles.metricSecondary}>{row.detail}</span>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+
+      <div
+        ref={(el) => { panelRefs.current.awnn = el; }}
+        role="tabpanel"
+        aria-labelledby={`${uid}-npu-awnn`}
+        tabIndex={active === 'awnn' ? 0 : undefined}
+        hidden={active !== 'awnn'}
+        className={styles.panelHost}
+      >
+        <div className={styles.panelBody}>
+          <p className={styles.sectionIntro}>
+            SDK 自带 AWNN 示例程序（<code>npu_detect_test</code> / <code>npu_detect_face</code>）单次运行的完整耗时（含模型加载、前处理、推理与后处理）及检测置信度：
+          </p>
+          <div className={styles.npuGrid}>
+            {NPU_MODELS.map((m) => (
+              <div key={m.title} className={styles.npuCard}>
+                <div className={styles.npuHead}>
+                  <div>
+                    <h4 className={styles.npuTitle}>{m.title}</h4>
+                    <span className={styles.npuModel}>{m.model}</span>
+                  </div>
+                  <span className={styles.npuLatencyBadge}>均值 {m.avgMs}</span>
+                </div>
+                <div className={styles.runsWrap}>
+                  <span className={styles.runsCaption}>
+                    连续 5 轮完整耗时（最小 {m.minMs} · CPU 占用 {m.cpu}）
+                  </span>
+                  <div className={styles.runDotsRow}>
+                    {m.runs.map((val, i) => (
+                      <div key={i} className={styles.runChip}>
+                        <span className={styles.runChipLabel}>#{i + 1}</span>
+                        {val.toFixed(1)}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+                <div className={styles.detList}>
+                  <span className={styles.runsCaption}>实测检出目标与置信度</span>
+                  {m.dets.map((d) => (
+                    <div key={d.name} className={styles.detItem}>
+                      <span>{d.name}</span>
+                      <div className={styles.detTrack} aria-hidden="true">
+                        <div className={styles.detFill} style={{ width: `${(d.score * 100).toFixed(1)}%` }} />
+                      </div>
+                      <span className={styles.detVal}>{d.score.toFixed(3)}</span>
+                    </div>
+                  ))}
+                </div>
+                <span className={styles.barSubLabel}>{m.note}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/**
+ * Interactive Real Video Hardware Encode & 4K Decode Demo Card (for 06-VideoCodecDevelopment.md)
+ */
+export function T527VideoDemoCard() {
+  const uid = useId();
+  const [active, setActive] = useState('hwenc');
+  const tabRefs = useRef([]);
+  const panelRefs = useRef({});
+  const hwencVideoUrl = useBaseUrl('/video/t527-cedarx-hwenc-720p.mp4');
+  const hwencPosterUrl = useBaseUrl('/video/t527-cedarx-hwenc-poster.jpg');
+  const hwdecVideoUrl = useBaseUrl('/video/t527-cedarx-hwdec-4k-preview.mp4');
+  const hwdecPosterUrl = useBaseUrl('/video/t527-cedarx-hwdec-poster.jpg');
+
+  const demoTabs = [
+    { id: 'hwenc', label: '720p H.264 硬件编码输出（200.9 FPS）' },
+    { id: 'hwdec', label: '4K H.265 硬件解码演示（DMA-BUF 零拷贝）' },
+  ];
+
+  useEffect(() => {
+    for (const t of demoTabs) {
+      const el = panelRefs.current[t.id];
+      if (!el) continue;
+      if (active === t.id) el.removeAttribute('hidden');
+      else el.setAttribute('hidden', 'until-found');
+    }
+  }, [active]);
+
+  useEffect(() => {
+    const cleanups = [];
+    for (const t of demoTabs) {
+      const el = panelRefs.current[t.id];
+      if (!el) continue;
+      const handler = () => setActive(t.id);
+      el.addEventListener('beforematch', handler);
+      cleanups.push(() => el.removeEventListener('beforematch', handler));
+    }
+    return () => cleanups.forEach((fn) => fn());
+  }, []);
+
+  const onKeyDown = (e, idx) => {
+    let next = idx;
+    if (e.key === 'ArrowRight') next = (idx + 1) % demoTabs.length;
+    else if (e.key === 'ArrowLeft') next = (idx - 1 + demoTabs.length) % demoTabs.length;
+    else if (e.key === 'Home') next = 0;
+    else if (e.key === 'End') next = demoTabs.length - 1;
+    else return;
+    e.preventDefault();
+    setActive(demoTabs[next].id);
+    tabRefs.current[next]?.focus();
+  };
+
+  return (
+    <section className={styles.benchRoot} aria-label="T527-AvaotaA1 视频硬件编解码演示">
+      <div className={styles.benchHeader}>
+        <div className={styles.benchHeaderLeft}>
+          <div className={styles.benchTitleRow}>
+            <span className={styles.benchBadge}>视频演示</span>
+            <h3 className={styles.benchTitle}>CedarX VPU 硬件编码与 4K 解码演示</h3>
+          </div>
+          <span className={styles.benchMeta}>
+            /dev/cedar_dev · libvencoder (H.264 High@4.1) &amp; libvdecoder DMA-BUF → Mali-G57 EGL
+          </span>
+        </div>
+        <div className={styles.envPills}>
+          <span className={styles.envPill}>H.264 硬件编码</span>
+          <span className={styles.envPill}>4K H.265 解码</span>
+        </div>
+      </div>
+
+      <div role="tablist" aria-label="编解码视频演示切换" className={styles.tabList}>
+        {demoTabs.map((t, idx) => {
+          const selected = active === t.id;
+          return (
+            <button
+              key={t.id}
+              ref={(el) => { tabRefs.current[idx] = el; }}
+              id={`${uid}-vid-${t.id}`}
+              type="button"
+              role="tab"
+              aria-selected={selected}
+              tabIndex={selected ? 0 : -1}
+              className={styles.tabBtn}
+              onClick={() => setActive(t.id)}
+              onKeyDown={(e) => onKeyDown(e, idx)}
+            >
+              {t.label}
+            </button>
+          );
+        })}
+      </div>
+
+      <div
+        ref={(el) => { panelRefs.current.hwenc = el; }}
+        role="tabpanel"
+        aria-labelledby={`${uid}-vid-hwenc`}
+        tabIndex={active === 'hwenc' ? 0 : undefined}
+        hidden={active !== 'hwenc'}
+        className={styles.panelHost}
+      >
+        <div className={styles.panelBody}>
+          <div className={styles.videoStage}>
+            <video
+              className={styles.videoEl}
+              controls
+              playsInline
+              preload="metadata"
+              poster={hwencPosterUrl}
+              src={hwencVideoUrl}
+            />
+          </div>
+          <div className={styles.videoMetaStrip}>
+            <div className={styles.videoPills}>
+              <span className={styles.videoPillAmber}>libvencoder 硬编输出 (-c:v copy)</span>
+              <span className={styles.videoPillTeal}>1280×720 · 180 帧 · 30 fps</span>
+              <span className={styles.videoPillBlue}>编码耗时 0.896 s (200.9 FPS)</span>
+            </div>
+            <span className={styles.benchMeta}>H.264 High@4.1 · 2.56 MB · Big Buck Bunny (CC-BY)</span>
+          </div>
+          <p className={styles.videoNote}>
+            本段视频由下方 <code>t527_vencoder_demo.c</code> 在板端调用 <code>libvencoder.so</code> 对 180 帧 YUV420P 编码输出 <code>bbb_t527_hwenc.h264</code>，再经 <code>ffmpeg -c:v copy</code> 直接封装为 MP4，可直接播放查看画质与动态细节。
+          </p>
+        </div>
+      </div>
+
+      <div
+        ref={(el) => { panelRefs.current.hwdec = el; }}
+        role="tabpanel"
+        aria-labelledby={`${uid}-vid-hwdec`}
+        tabIndex={active === 'hwdec' ? 0 : undefined}
+        hidden={active !== 'hwdec'}
+        className={styles.panelHost}
+      >
+        <div className={styles.panelBody}>
+          <div className={styles.videoStage}>
+            <video
+              className={styles.videoEl}
+              controls
+              playsInline
+              preload="metadata"
+              poster={hwdecPosterUrl}
+              src={hwdecVideoUrl}
+            />
+          </div>
+          <div className={styles.videoMetaStrip}>
+            <div className={styles.videoPills}>
+              <span className={styles.videoPillBlue}>板端实测源：3840×2160 H.265</span>
+              <span className={styles.videoPillTeal}>纯硬解 71.8 FPS · 零拷贝 42.9 FPS</span>
+              <span className={styles.videoPillAmber}>CPU 2.7% · 30fps 稳帧播完</span>
+            </div>
+            <span className={styles.benchMeta}>libvdecoder DMA-BUF → Mali-G57 EGL · Jellyfish 4K 测试片</span>
+          </div>
+          <p className={styles.videoNote}>
+            板端运行下方 <code>t527_hwdec_dmabuf.c</code> 调用 <code>libvdecoder</code> 解码 <strong>Jellyfish 4K H.265 (3840×2160 @ 30fps)</strong> 并经 DMA-BUF 零拷贝导入 Mali-G57 渲染，按 30fps 稳帧播完 8 核 CPU 占用仅 <strong>2.7%</strong>（此处提供 720p H.264 网页预览流以便各浏览器直接播放）。
+          </p>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/**
+ * Focused VPU 720p/1080p/4K Throughput Chart Card (for 06-VideoCodecDevelopment.md)
+ */
+export function T527VpuBenchmarkCard() {
+  const maxVpuFps = 215;
+
+  return (
+    <section className={styles.benchRoot} aria-label="CedarX VPU 全分辨率编解码实测吞吐">
+      <div className={styles.benchHeader}>
+        <div className={styles.benchHeaderLeft}>
+          <div className={styles.benchTitleRow}>
+            <span className={styles.benchBadge}>VPU 吞吐</span>
+            <h3 className={styles.benchTitle}>720p / 1080p / 4K 硬件解码、实屏播放与编码实测</h3>
+          </div>
+          <span className={styles.benchMeta}>
+            gst-omx (omxh264dec / omxhevcvideodec) + libvencoder · 虚线为 30 / 60 FPS 实时门槛
+          </span>
+        </div>
+      </div>
+      <div className={styles.panelBody}>
+        <div className={styles.barChartWrap}>
+          {VPU_DATA.map((row) => {
+            const pct = Math.min(100, (row.fps / maxVpuFps) * 100);
+            return (
+              <div key={row.label} className={styles.barRow}>
+                <div className={styles.barLabelCol}>
+                  <span className={styles.barLabel}>{row.label}</span>
+                  <span className={styles.barSubLabel}>{row.sub}</span>
+                </div>
+                <div className={styles.barTrack} aria-hidden="true">
+                  <div className={styles.refLine} style={{ left: `${(30 / maxVpuFps) * 100}%` }} title="30 FPS 实时线" />
+                  <div className={styles.refLine} style={{ left: `${(60 / maxVpuFps) * 100}%` }} title="60 FPS 实时线" />
+                  <div
+                    className={`${styles.barFill} ${styles[row.fillClass]}`}
+                    style={{ width: `${pct.toFixed(1)}%` }}
+                  />
+                </div>
+                <div className={styles.barMetricCol}>
+                  <span className={styles.metricPrimary}>{row.fps.toFixed(1)} FPS</span>
+                  <span className={styles.metricSecondary}>{row.detail}</span>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+        <div className={styles.legendBar}>
+          <span className={styles.legendItem}><i className={styles.legendSwatch} style={{ background: '#0f766e' }} />1080p 纯硬解</span>
+          <span className={styles.legendItem}><i className={styles.legendSwatch} style={{ background: '#2563eb' }} />4K 纯硬解</span>
+          <span className={styles.legendItem}><i className={styles.legendSwatch} style={{ background: '#059669' }} />4K X11 实屏播放</span>
+          <span className={styles.legendItem}><i className={styles.legendSwatch} style={{ background: '#d97706' }} />H.264 硬件编码</span>
+          <span className={styles.legendItem}>虚线：30 FPS / 60 FPS 实时门槛</span>
+        </div>
+      </div>
+    </section>
   );
 }

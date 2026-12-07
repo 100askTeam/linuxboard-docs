@@ -18,8 +18,8 @@ const LENS_OPTIONS = [
     label: '算力与 AI',
     telemetryCode: 'soc: 8×Cortex-A55 + Mali-G57 + E906 + HiFi4 DSP + 2 TOPS NPU',
     telemetryText: '双 PMIC (AXP717B + AXP323) 独立大核与 NPU 供电轨，支持 Tina 5.0 异构计算与 AI 推理',
-    linkLabel: 'Tina 5.0 异构算力 →',
-    linkTo: '/docs/T527-AvaotaA1/Development/HeterogeneousComputing',
+    linkLabel: 'VIP9000 NPU 与异构开发 →',
+    linkTo: '/docs/T527-AvaotaA1/Development/NpuDevelopment',
   },
   {
     id: 'media',

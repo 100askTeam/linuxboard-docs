@@ -49,7 +49,7 @@ import { Cn2AudioPinoutErrata } from '@site/src/components/T527Benchmarks';
 
 ### 勘误 5：历史文档曾误混入 H616 资料与重复 A527 目录
 
-- **文档纠偏说明**：已彻底清理历史上误合并的 `A527-AvaotaA1` 重复目录与 `H616` 模板内容，全面对齐至 **Allwinner T527-AvaotaA1 v1.7** 真实原理图、64 位 `aarch64` 工具链及 `T527_Tina5.0_AIOT_V1.0` SDK 流程。
+- **文档清理说明**：移除了历史上误合并的 `A527-AvaotaA1` 重复目录与 `H616` 模板内容，按 **Allwinner T527-AvaotaA1 v1.7** 原理图、64 位 `aarch64` 工具链及 `T527_Tina5.0_AIOT_V1.0` SDK 统一整理。
 
 ### 勘误 6：`CN2` 3.5mm 音频座（`PJ-327A0-SMT` / `C381135`）v1.7 引脚接线勘误 {#errata-cn2-audio}
 
@@ -72,7 +72,7 @@ import { Cn2AudioPinoutErrata } from '@site/src/components/T527Benchmarks';
 
 | 子系统 | 全志公版 `demo_linux_aiot` 默认状态 | Avaota-A1 v1.7 出厂固件实测修正 |
 | --- | --- | --- |
-| **4 路显示 Video PLL 隔离** | MIPI DSI 与 HDMI / DP 共用 Video PLL，热插拔 HDMI 会导致 DSI 闪屏 | 独立分配 4 路 PLL：`VIDEO0` → MIPI DSI、`VIDEO1` → DP、`VIDEO2` → HDMI、`VIDEO3` → DE，双屏零闪屏 |
+| **4 路显示 Video PLL 隔离** | MIPI DSI 与 HDMI / DP 共用 Video PLL，热插拔 HDMI 会导致 DSI 闪屏 | 独立分配 4 路 PLL：`VIDEO0` → MIPI DSI、`VIDEO1` → DP、`VIDEO2` → HDMI、`VIDEO3` → DE，多屏切换互不干扰 |
 | **`TFT1` vs `usbc0` / `s_irrx`** | `usbc0` ID 占用 `PL10`，`s_irrx` 占用 `PL11` | `PL8–PL13` 归板载 1.14" IPS 屏 (`&r_spi0`) 使用，关闭 `&s_irrx` 并移除 `usbc0` 的 `PL10` 占用；板载红外 `CGQ1` 改用 `PI8`（`&irrx`） |
 | **`USB0 VBUS` vs `FPC1` 触摸中断** | `reg_usb0_vbus` 占用 `PB12` | `PB12` 为背面 `FPC1` 电容触摸中断（`CTP-INT`），`reg_usb0_vbus` 改至 **`PI12`** |
 | **Wi-Fi 6 / BT 5.4 控制脚** | 参考板位于 `PM0/PM1/PM2` | Avaota-A1 实接 **`PG13 (wlan_regon)`**、**`PG14 (wlan_hostwake)`**、**`PG12 (bt_rst_n)`** |

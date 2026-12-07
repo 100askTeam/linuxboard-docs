@@ -55,15 +55,15 @@ const PHASE_TRACKS = [
   {
     themeClass: styles.trackPhase3,
     phase: '系统与开发',
-    count: '4 篇实战',
+    count: '7 篇实战',
     title: 'Tina 5.0 SDK 与异构开发',
     description:
-      '提供 Ubuntu 编译主机配置、全志 T527 Tina 5.0 AIoT SDK 拉取与板级 Overlay 编译打包、aarch64 应用交叉编译以及 NPU / E906 / DSP 异构协处理器指南。',
-    tags: ['Tina 5.0 AIoT SDK', 'aarch64 交叉编译', 'NPU / E906 / DSP'],
+      '涵盖编译主机配置、Tina 5.0 SDK 编译、交叉编译入门，以及独立的 Mali-G57 GPU、VIP9000 NPU、4K 视频编解码与 E906/HiFi4 协处理器开发实战。',
+    tags: ['Mali-G57 GPU', 'VIP9000 NPU', '4K 编解码'],
     primaryLabel: '进入 SDK 编译 →',
     primaryTo: '/docs/T527-AvaotaA1/Development/DevelopmentEnvironmentSetup',
-    secondaryLabel: '异构算力指南',
-    secondaryTo: '/docs/T527-AvaotaA1/Development/HeterogeneousComputing',
+    secondaryLabel: 'VIP9000 NPU 开发',
+    secondaryTo: '/docs/T527-AvaotaA1/Development/NpuDevelopment',
   },
 ];
 
