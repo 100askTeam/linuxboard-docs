@@ -250,6 +250,7 @@
 
 .pinGridWrap {
   overflow-x: auto;
+  overscroll-behavior-x: contain;
   padding-bottom: 0.35rem;
 }
 
@@ -257,7 +258,9 @@
   display: grid;
   grid-template-columns: repeat(20, minmax(46px, 1fr));
   gap: 4px;
-  min-width: 920px;
+  inline-size: max-content;
+  min-inline-size: 100%;
+  box-sizing: border-box;
   padding: 0.7rem;
   border-radius: 10px;
   background: #0d4b33;
