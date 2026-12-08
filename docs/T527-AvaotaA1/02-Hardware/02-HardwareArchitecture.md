@@ -10,7 +10,7 @@ import {
 
 # 硬件架构与电源域
 
-本文基于 **Avaota Pi A_100ASK_1.7** 嘉立创EDA（EasyEDA Pro）量产原理图，详细拆解 **T527-AvaotaA1** 的异构计算子系统、双 PMIC 电源树与各 GPIO Bank 电压域分配，帮助硬件工程师与驱动开发者精准避坑。
+本页对应 **T527-AvaotaA1 v1.7** 量产硬件设计，介绍异构计算子系统、双 PMIC 电源树与各 GPIO Bank 电压域分配，供硬件设计与驱动开发参考。
 
 ---
 
@@ -25,7 +25,7 @@ import {
 全志 T527 在芯片内部划分为 **CPUX 应用域** 与 **CPUS / MCU 低功耗异构域**：
 
 - **CPUX 应用域**：包含两组 4 核 Arm Cortex-A55（共 8 核，L3 Cache 1 MB）、Mali-G57 MC01 GPU、4K 视频编解码引擎（VE）、Display Engine（DE/DI/G2D）、双千兆 GMAC、USB 3.1 / PCIe 2.1、HDMI 2.0、eDP 1.3、MIPI DSI/CSI、CAN 与 LEDC。
-- **CPUS / MCU 域**：集成 **200 MHz XuanTie E906 RISC-V 实时核**、**600 MHz HiFi4 DSP**、**2 TOPS NPU** 以及独立音频子系统（Audio Codec / I2S / DMIC / OWA），并配有 `PL` / `PM` 两组独立的低功耗 GPIO（`S-TWI` / `S-UART` / `S-SPI0` / `S-PWM`），主控休眠时仍可由协处理器维持采集与响应。
+- **CPUS / MCU 域**：集成 **200 MHz XuanTie E906 RISC-V 实时核**、**600 MHz HiFi4 DSP**、**2 TOPS NPU** 以及独立音频子系统（Audio Codec / I2S / DMIC / OWA），并配有 `PL` / `PM` 两组独立的低功耗 GPIO（`S-TWI` / `S-UART` / `S-SPI0` / `S-PWM`），主控休眠时仍可由 E906 小核维持采集与响应。
 
 ![Allwinner T527 SoC CPUX 与 CPUS/MCU 功能域架构图](./images/t527-soc-domain.png)
 

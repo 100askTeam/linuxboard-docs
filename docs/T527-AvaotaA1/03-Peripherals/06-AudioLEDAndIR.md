@@ -1,6 +1,6 @@
 ---
 sidebar_position: 6
-sidebar_label: 音频、彩灯与红外
+sidebar_label: 音频、RGB 彩灯与红外
 ---
 
 import { T527Step3DScene } from '@site/src/components/T527QuickStart3DGuide';
@@ -41,9 +41,9 @@ aplay -D default /tmp/mic_test.wav
 ```
 
 :::warning v1.7 硬件 `CN2` 引脚接线勘误提示
-经实测与嘉立创EDA工程核对，**Avaota-A1 v1.7 样板**上 `CN2`（星坤 `PJ-327A0-SMT` / `C381135`）存在 **Pin 3（耳机公共地线）与 Pin 6（常闭检测开关）接反**、以及 **Pin 2 / Pin 5 左右声道互反**的硬件勘误：
-- 未经硬件飞线修改的 v1.7 板子插入耳机时，因插头地线悬空会出现**立体声播放消人声（伴奏清楚但居中歌词发虚）**及**耳机麦克风无法形成回路**的现象（HDMI 音频 `PlaybackHDMI` 与单声道测试不受影响）；
-- 完整引脚对照图与手工飞线 / 下版改板修复方案请参阅 [版本履历与已知勘误 · 勘误 6](../Hardware/ReleaseNotesAndErrata#errata-cn2-audio)。
+**Avaota-A1 v1.7** 的 `CN2` 音频座（星坤 `PJ-327A0-SMT` / `C381135`）存在 **Pin 3（耳机公共地线）与 Pin 6（常闭检测开关）接反**、以及 **Pin 2 / Pin 5 左右声道互反**的已知硬件勘误：
+- 未经飞线修改的 v1.7 开发板插入耳机时，因插头地线悬空会出现**立体声播放消人声（伴奏清楚但居中歌词发虚）**及**耳机麦克风无法形成回路**的现象（HDMI 音频 `PlaybackHDMI` 与单声道测试不受影响）；
+- 完整引脚对照图与手工飞线 / 下版改板修复方案请参阅 [版本履历与已知勘误 · 勘误 5](../Hardware/ReleaseNotesAndErrata#errata-cn2-audio)。
 :::
 
 ---
@@ -77,7 +77,7 @@ printf '\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00' > /sys/class/led/light
 ```
 
 :::tip 自行移植 `board.dts` 时的关键参数
-在 `device/config/chips/t527/configs/demo_linux_aiot/linux-5.15/board.dts` 中，除将引脚设为 **`PH19`** 与 `led_count = <4>` 外，**务必将 `reset_ns` 设为 `<300000>`**（公版默认 `<84>` ns 远低于 WS2812B-2020 280 µs 锁存门限，会导致多灯珠色彩失控与高亮刺眼）：
+在 `device/config/chips/t527/configs/demo_linux_aiot/linux-5.15/board.dts` 中，除将引脚设为 **`PH19`** 与 `led_count = <4>` 外，**务必将 `reset_ns` 设为 `<300000>`**（WS2812B-2020 锁存门限要求 `>= 280 µs`，设置过小会导致多灯珠色彩串扰）：
 
 ```dts
 &ledc {
@@ -97,7 +97,7 @@ printf '\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00' > /sys/class/led/light
 
 :::tip Tina 5.0 `board.dts` 启用提示
 - 内核 `bsp_defconfig` 已启用 **`CONFIG_AW_IR_RX=y`**。
-- 全志公版 `s_irrx` 使用 `PL11`，而 Avaota-A1 上 `PL11` 已分配给板载 `TFT1` 屏幕时钟（`SCLK`），因此 `board.dts` 中已刻意将 `&s_irrx` 保持 `disabled`。
+- 板载红外接收头 `CGQ1` 接在 `PI8`（对应 `&irrx`），不要误开占用 `PL11`（板载 `TFT1` 时钟 `SCLK`）的 `&s_irrx`。
 - 如需启用板载 `CGQ1` 红外接收头，在 `demo_linux_aiot/linux-5.15/board.dts` 中将挂载在 **`PI8`** 的 **`&irrx`** 节点设为 `status = "okay"` 并重编设备树（`./build.sh dtb && ./build.sh pack`）：
 
 ```dts

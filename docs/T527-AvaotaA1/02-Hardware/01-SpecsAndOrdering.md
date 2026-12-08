@@ -25,14 +25,14 @@ T527-AvaotaA1 为 **100.00 × 75.00 mm 一体化整板开发板（SBC）**，全
 | **应用处理器 (CPUX)** | 8× Arm Cortex-A55 @ 最高 1.8 GHz（双 4 核 Cluster，1 MB 共享 L3 Cache，ARMv8.2 64 位） |
 | **图形处理器 (GPU)** | Arm **Mali-G57 MC01**（支持 OpenGL ES 3.2/2.0/1.1、Vulkan 1.1/1.2/1.3、OpenCL 2.2） |
 | **AI 算力与 ISP** | 内置 **2 TOPS NPU**（支持 INT8 / INT16 量化推理）；800 万像素在线 ISP + 1300 万像素离线 ISP |
-| **实时与音频协处理器** | **XuanTie E906 RISC-V @ 200 MHz** + **HiFi4 DSP @ 600 MHz**（位于 CPUS / MCU 域，独立 MSGBOX 核间通信） |
+| **实时小核与音频 DSP** | **XuanTie E906 RISC-V @ 200 MHz** + **HiFi4 DSP @ 600 MHz**（位于 CPUS / MCU 域，独立 MSGBOX 核间通信） |
 | **视频编解码 (VPU)** | 解码：4K@60fps H.265 / VP9，4K@30fps H.264；编码：1080p@60fps / 4K@25fps H.264 |
 | **板载内存 (`UD1`)** | **LPDDR4 / LPDDR4X**，支持 **1 GB / 2 GB / 4 GB**（32-bit 位宽，实际容量按出货版本装配） |
 | **板载存储 (`U8` / `SIM1` / `U18`)** | **eMMC 5.1**（支持 16 / 32 / 64 / 128 GB）；背面 **MicroSD / TF 卡座（SD 3.0）**；背面预留 **SPI NAND (`W25N01GVZEIG`)** 焊盘 |
 | **有线网络 (`RJ1` / `RJ2`)** | **2× 千兆以太网（10/100/1000 Mbps）**，双 RTL8211F-CG PHY + 双 HR911130A 隔离变压器 RJ45 |
 | **无线通信 (`U9` / `RF1`)** | **AW869C / AIC8800D** 双频 **Wi-Fi 6（2.4 GHz + 5 GHz）+ Bluetooth 5.4**，配一代 IPEX 外接天线座 |
 | **视频显示输出** | **HDMI 2.0**（`USB1`，最高 3840×2160@60fps）<br/>**DisplayPort**（`U15`，最高 2560×1600@60fps）<br/>正面内置 **1.14" 240×135@60fps IPS SPI 彩屏 (`TFT1`)**<br/>背面 50-Pin FPC (`FPC1`)：支持 **RGB888 (1080p@60) / LVDS (1080p@60) / MIPI DSI (2560×1600@60) / DBI** 与电容触摸 |
-| **摄像头输入 (`FPC2`)** | 背面 **30-Pin 4-Lane MIPI CSI**（支持最高 1300 万像素，适配 OV13850 等模组，固定 **1.8V IO**） |
+| **视频输入 (`FPC2`)** | 背面 **30-Pin 4-Lane MIPI CSI**（固定 **1.8V IO**，扩展支持 **HDMI IN**，详见 [多屏显示与 HDMI IN](../Peripherals/DisplayAndCamera)） |
 | **USB 接口 (`USB2` / `USB3`)** | 前侧双层 Type-A (`USB2`)：**1× USB 3.0 Host + 1× USB 2.0 Host**<br/>顶部 Type-C (`USB3`)：**1× USB 2.0 OTG（FEL 烧录 / ADB）复用 UART0 调试串口** |
 | **音频、总线与板载外设** | **3.5mm 耳机与麦克风 (`CN2`)**；**CAN 总线 (`CN3` + `TJA1051T`)**；**4× WS2812B 全彩 RGB LED**；**38 kHz 红外接收头 (`CGQ1`)**；**5V 风扇座 (`CN4`)**；**ON / RESET / FEL** 三颗物理按键 |
 | **通用扩展排针 (`H1`)** | 正面 **40-Pin 2.54 mm 标准排针**（3.3V IO：UART0、DSP-UART、I2C、SPI2、I2S2、PWM 等） |
@@ -51,10 +51,12 @@ T527-AvaotaA1 为 **100.00 × 75.00 mm 一体化整板开发板（SBC）**，全
 free -h
 
 # 查看板载 eMMC 与背面 TF 卡分区容量
-lsblk -o NAME,SIZE,MODEL,MOUNTPOINT
+cat /proc/partitions
+df -h
 
-# 查看 8 核 Cortex-A55 架构与频率信息
-lscpu
+# 查看 8 核 Cortex-A55 核心数与架构
+nproc
+uname -m
 ```
 
 ---
@@ -75,3 +77,9 @@ lscpu
 | **一代 IPEX 外接双频天线** | 2.4 GHz + 5 GHz 双频天线（带 IPEX 一代扣头） | 扣接左上角 `RF1` 提升 Wi-Fi 6 与蓝牙 5.4 射频性能 |
 | **MicroSD / TF 卡** | 16 GB–64 GB Class 10 / U1 / A1 | 扩展数据存储与大文件读写 |
 | **散热片 / 5V 散热风扇** | 适配 36.88 mm 对角孔距（Ø2.70），风扇插头 MX1.25 2P | 长时间 NPU 推理或 4K 编解码场景下主动散热 |
+
+---
+
+## 购买与技术交流群
+
+如需购买 **T527-AvaotaA1** 开发板及配套附件，或加入**技术交流群**获取售后与技术支持，请前往 [百问网官方淘宝店](https://detail.tmall.com/item.htm?id=796901435546&skuId=5786376139322) 联系淘宝客服。

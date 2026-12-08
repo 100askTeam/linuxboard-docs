@@ -18,7 +18,7 @@ const LENS_OPTIONS = [
     label: '算力与 AI',
     telemetryCode: 'soc: 8×Cortex-A55 + Mali-G57 + E906 + HiFi4 DSP + 2 TOPS NPU',
     telemetryText: '双 PMIC (AXP717B + AXP323) 独立大核与 NPU 供电轨，支持 Tina 5.0 异构计算与 AI 推理',
-    linkLabel: 'VIP9000 NPU 与异构开发 →',
+    linkLabel: 'VIP9000 NPU 推理示例 →',
     linkTo: '/docs/T527-AvaotaA1/Development/NpuDevelopment',
   },
   {
@@ -26,7 +26,7 @@ const LENS_OPTIONS = [
     label: '多屏显示',
     telemetryCode: 'display: HDMI 2.0 (4K@60) + DP (2.5K@60) + 1.14" IPS + 50P FPC',
     telemetryText: '正面内置 1.14" SPI 彩屏，前侧配齐 HDMI/DP，背面引出 50-Pin 显示与 30-Pin MIPI CSI',
-    linkLabel: '多屏与摄像头指南 →',
+    linkLabel: '多屏显示与 HDMI IN →',
     linkTo: '/docs/T527-AvaotaA1/Peripherals/DisplayAndCamera',
   },
   {

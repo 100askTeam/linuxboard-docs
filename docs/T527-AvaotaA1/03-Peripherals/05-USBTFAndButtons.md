@@ -1,6 +1,6 @@
 ---
 sidebar_position: 5
-sidebar_label: USB / TF 与按键风扇
+sidebar_label: USB、TF 卡与按键风扇
 ---
 
 import { T527Step3DScene } from '@site/src/components/T527QuickStart3DGuide';
@@ -23,14 +23,15 @@ import { T527Step3DScene } from '@site/src/components/T527QuickStart3DGuide';
 # 查看 USB 拓扑与协商速率（5000M 表示成功协商为 USB 3.0 SuperSpeed）
 lsusb -t
 
-# 查看新增块设备（例如 /dev/sda1）并挂载
-lsblk
+# 查看新增块设备与分区（例如 /dev/sda1）并挂载
+cat /proc/partitions
+blkid
 mkdir -p /mnt/usb
 mount /dev/sda1 /mnt/usb
 
-# 测试大文件连续写入与读取速度
-dd if=/dev/zero of=/mnt/usb/test.bin bs=4M count=64 oflag=direct
-dd if=/mnt/usb/test.bin of=/dev/null bs=4M iflag=direct
+# 测试大文件连续写入与读取
+dd if=/dev/zero of=/mnt/usb/test.bin bs=4M count=64 conv=fsync
+dd if=/mnt/usb/test.bin of=/dev/null bs=4M
 rm -f /mnt/usb/test.bin && umount /mnt/usb
 ```
 
@@ -38,18 +39,31 @@ rm -f /mnt/usb/test.bin && umount /mnt/usb
 
 ## 2. 背面 MicroSD / TF 卡座 (`SIM1`)
 
-背面右上角 `SIM1`（丝印 **`TFCard/JTAG`**）支持 SD 3.0 协议，挂载于 `SDC0`（`PF0–PF5` 数据时钟 + `PF6` 插卡检测，`CLDO3` 3.3V 供电）。
+背面右上角 `SIM1`（丝印 **`TFCard/JTAG`**）为拔插式 MicroSD 卡座，挂载于 `SDC0`（`PF0–PF5` 数据时钟 + `PF6` 插卡检测，`CLDO3` 3.3V 供电），默认工作于 **3.3V High-Speed（50 MHz）** 模式并**支持热插拔**。
+
+:::tip 热插拔操作建议
+- 默认固件支持开机后直接热插拔 TF 卡（板载 eMMC 为 `mmcblk0`，TF 卡自动识别为 `mmcblk1` / `mmcblk1p1`）；
+- 拔卡前请务必先执行 `umount` 卸载挂载点，避免缓存数据未写回导致分区损坏；
+- 若个别卡在通电开机时未能正常识别分区，带电重新拔插一次即可重新触发初始化并恢复满容量识别。
+:::
 
 <T527Step3DScene step="periph-tf" />
 
-热插拔数据 TF 卡后的检测与挂载命令：
+插入 TF 卡后，检测与挂载验证命令：
 
 ```bash
-# 查看内核热插拔识别日志
-dmesg | grep -i "mmc" | tail -n 12
+# 1. 查看内核 TF 卡热插拔识别日志
+dmesg | grep -iE "mmc1|mmcblk1"
 
-# 确认 TF 卡块设备（以板载 eMMC 为主系统时，TF 卡通常为 mmcblk1 或 mmcblk0）
-lsblk -o NAME,SIZE,TYPE,FSTYPE,MOUNTPOINT
+# 2. 查看块设备与分区（板载 eMMC 为 mmcblk0，TF 卡为 mmcblk1 / mmcblk1p1）
+cat /proc/partitions
+blkid /dev/mmcblk1*
+
+# 3. 挂载 TF 卡分区并查看容量（读写完成后先 umount 再拔卡）
+mkdir -p /mnt/tf
+mount /dev/mmcblk1p1 /mnt/tf
+df -h /mnt/tf
+umount /mnt/tf
 ```
 
 ---
@@ -73,3 +87,14 @@ lsblk -o NAME,SIZE,TYPE,FSTYPE,MOUNTPOINT
 # 读取各温区温度（单位：毫摄氏度，除以 1000 即为 ℃）
 paste /sys/class/thermal/thermal_zone*/type /sys/class/thermal/thermal_zone*/temp
 ```
+
+室温环境下接板载 `CN4` (`FAN`) 5V 小风扇，连续跑完 GPU、NPU 与 4K 视频编解码压力测试后的 6 温区实测温度如下（均低于 50 ℃）：
+
+| 温区名称 | 内核节点 | 实测温度 |
+| --- | --- | ---: |
+| **CPU 小核簇** | `cpul_thermal_zone` | 47.3 ℃ |
+| **CPU 大核簇** | `cpub_thermal_zone` | 47.0 ℃ |
+| **Mali-G57 GPU** | `gpu_thermal_zone` | 45.7 ℃ |
+| **VIP9000 NPU** | `npu_thermal_zone` | 45.7 ℃ |
+| **LPDDR4X 内存** | `ddr_thermal_zone` | 47.1 ℃ |
+| **AXP PMIC 供电** | `axp2202-usb` | 49.7 ℃ |

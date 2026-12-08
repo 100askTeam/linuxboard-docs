@@ -8,7 +8,7 @@ import T527PinoutTable from '@site/src/components/T527PinoutTable';
 
 # 120-Pin 扩展引脚复用总表
 
-T527-AvaotaA1 对外共引出 **3 组、合计 120 路** 高密度扩展引脚，全部数据直接提取自 **Avaota Pi A_100ASK_1.7** 原理图网表与全志 T527 BGA664 芯片管脚定义：
+T527-AvaotaA1 (v1.7) 对外共引出 **3 组、合计 120 路** 高密度扩展引脚（对应 T527 BGA664 管脚与 v1.7 硬件定义）：
 
 - **正面 `H1`（40-Pin 2.54 mm 排针）**：**3.3V IO**（PE / PB / PL / PM 域），涵盖 UART0、DSP-UART、I2C、SPI2、I2S2、PWM；其中 Pin 31–38（`PL8–PL13`）与板载 1.14" IPS 屏共用。
 - **背面 `FPC1`（50-Pin 0.5 mm 翻盖座）**：**3.3V IO**（PD / PB 域），涵盖 RGB888 / 双路 LVDS / 双路 MIPI DSI / DBI 显示、电容触摸（`CTP-INT/RST/SCK/SDA`）、JTAG、CAN0、UART2/3/4/7、SPI1/2 与 19 路 PWM。

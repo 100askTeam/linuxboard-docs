@@ -7,7 +7,7 @@ import { Cn2AudioPinoutErrata } from '@site/src/components/T527Benchmarks';
 
 # 版本履历与已知勘误
 
-本页记录 **T527-AvaotaA1** 的硬件版本演进、实测确认的硬件勘误与 Tina 5.0 SDK 移植要点，便于开发者在查阅原理图、调试外设或自行定制内核时快速规避常见误区。
+本页记录 **T527-AvaotaA1** 的硬件版本演进、已知硬件勘误与公开 SDK 功能边界说明。
 
 ---
 
@@ -25,7 +25,7 @@ import { Cn2AudioPinoutErrata } from '@site/src/components/T527Benchmarks';
 ### 勘误 1：前侧 HDMI 2.0 与 DisplayPort 物理位置核对
 
 - **历史误标现象**：早期部分宣传海报中曾将前侧中部的 `HDMI 2.0` 与 `DisplayPort` 文字标注互换。
-- **实际硬件真相（v1.7 实测与 PCB 核对）**：面对开发板前侧边缘，自左向右的真实接口顺序为：
+- **v1.7 实际接口顺序**：面对开发板前侧边缘，自左向右的接口顺序为：
   1. `DC1`（12VDC 电源）
   2. `USB2`（双层 USB 3.0 + 2.0 Host）
   3. **`USB1`（左 · 标准 HDMI 2.0，板面丝印 `HDMI`）**
@@ -47,13 +47,9 @@ import { Cn2AudioPinoutErrata } from '@site/src/components/T527Benchmarks';
 - **硬件事实**：`FPC2` 虽然在 Pin 2–4 引出了 `DCDC4` 3.3V 电源供摄像头模组 LDO 使用，但全部数字信号（MIPI 差分线、`TWI3` I2C、`MCLK`、`RSTN`、`PWDN`）均属于 **`PK` 域（`BLDO3` 1.8V）**。
 - **规避方法**：自制传感器转接板时，I2C 上拉与控制电平必须使用 1.8V，严禁直接上拉至 3.3V。
 
-### 勘误 5：历史文档曾误混入 H616 资料与重复 A527 目录
+### 勘误 5：`CN2` 3.5mm 音频座（`PJ-327A0-SMT` / `C381135`）v1.7 引脚接线勘误 {#errata-cn2-audio}
 
-- **文档清理说明**：移除了历史上误合并的 `A527-AvaotaA1` 重复目录与 `H616` 模板内容，按 **Allwinner T527-AvaotaA1 v1.7** 原理图、64 位 `aarch64` 工具链及 `T527_Tina5.0_AIOT_V1.0` SDK 统一整理。
-
-### 勘误 6：`CN2` 3.5mm 音频座（`PJ-327A0-SMT` / `C381135`）v1.7 引脚接线勘误 {#errata-cn2-audio}
-
-- **实测与嘉立创EDA工程核对结论**：在 `Avaota Pi A_100ASK_1.7`（`PCB1_2`）与 `Avaota Pi A_1.7`（`PCB1_3`）中，`CN2` 选型为星坤 **`PJ-327A0-SMT`（立创编号 `C381135`）**，其原理图与 PCB 存在两处引脚对调：
+- **勘误说明**：v1.7 硬件中 `CN2` 采用星坤 **`PJ-327A0-SMT`（`C381135`）**，原理图与 PCB 存在两处引脚对调：
   1. **Pin 3（耳机公共地线环）与 Pin 6（与 Pin 2 贴合的常闭检测开关）接反**：`HPOUTFB`（经 `R122` 0Ω 接 `GND`）接在了插上耳机就会断开的 **Pin 6** 上，而真正接触插头地线的 **Pin 3** 接到了高阻检测脚 `HP-DET`。
   2. **Pin 2（Tip 尖端）与 Pin 5（Ring 1 中环）左右声道互反**：`HPOUTR` 接在 Tip（Pin 2），`HPOUTL` 接在 Ring 1（Pin 5）。
 - **直接表现**：未飞线修改的 v1.7 样板插入任意 3 段 / 4 段耳机时，由于插头地线悬空，左右耳串联产生 `L - R` 相减，导致**立体声播放时伴奏清晰但居中人声发虚（消人声）**，同时**耳机麦克风（`HS-MIC`）因缺少接地回路无法录到有效人声**（而单声道输出或 HDMI 音频 `PlaybackHDMI` 完全正常）。
@@ -61,22 +57,12 @@ import { Cn2AudioPinoutErrata } from '@site/src/components/T527Benchmarks';
 <Cn2AudioPinoutErrata />
 
 - **硬件修复方式**：
-  - **下版改板**：在原理图 `PERF3` 页将 `CN2` 的 **`Pin 3 ↔ Pin 6`** 与 **`Pin 2 ↔ Pin 5`** 分别对调（若需支持 `HP-DET` 自动插拔检测，同步参考全志 T527 公版增加 `47kΩ` 串阻与 `1MΩ` 上拉至 `AVCC`）。
+  - **下版改板**：在原理图 `PERF3` 页将 `CN2` 的 **`Pin 3 ↔ Pin 6`** 与 **`Pin 2 ↔ Pin 5`** 分别对调（如需支持 `HP-DET` 自动插拔检测，可增加 `47 kΩ` 串阻与 `1 MΩ` 上拉至 `AVCC`）。
   - **现有 v1.7 样板手工飞线**：断开 `CN2.Pin 6` 到 `R122` 的连接（避免空载时将声道短接到地），割断 `CN2.Pin 3` 到 `HP-DET` 的走线并将 `CN2.Pin 3` 短线飞接至 `R122` 的 `HPOUTFB / GND` 焊盘，立体声原唱与 4 段 CTIA 耳机麦即可全部恢复正常。
 
 ---
 
-## 3. Tina 5.0 SDK 公版 `demo_linux_aiot` 移植备忘（重要引脚与驱动差异）
+## 3. 公开 SDK 功能边界说明
 
-若基于全志公版 `T527_Tina5.0_AIOT_V1.0`（`demo_linux_aiot` 方案）自行裁剪或升级内核设备树，请务必同步核对以下 **Avaota-A1 v1.7 硬件与驱动实测修正项**：
-
-| 子系统 | 全志公版 `demo_linux_aiot` 默认状态 | Avaota-A1 v1.7 出厂固件实测修正 |
-| --- | --- | --- |
-| **4 路显示 Video PLL 隔离** | MIPI DSI 与 HDMI / DP 共用 Video PLL，热插拔 HDMI 会导致 DSI 闪屏 | 独立分配 4 路 PLL：`VIDEO0` → MIPI DSI、`VIDEO1` → DP、`VIDEO2` → HDMI、`VIDEO3` → DE，多屏切换互不干扰 |
-| **`TFT1` vs `usbc0` / `s_irrx`** | `usbc0` ID 占用 `PL10`，`s_irrx` 占用 `PL11` | `PL8–PL13` 归板载 1.14" IPS 屏 (`&r_spi0`) 使用，关闭 `&s_irrx` 并移除 `usbc0` 的 `PL10` 占用；板载红外 `CGQ1` 改用 `PI8`（`&irrx`） |
-| **`USB0 VBUS` vs `FPC1` 触摸中断** | `reg_usb0_vbus` 占用 `PB12` | `PB12` 为背面 `FPC1` 电容触摸中断（`CTP-INT`），`reg_usb0_vbus` 改至 **`PI12`** |
-| **Wi-Fi 6 / BT 5.4 控制脚** | 参考板位于 `PM0/PM1/PM2` | Avaota-A1 实接 **`PG13 (wlan_regon)`**、**`PG14 (wlan_hostwake)`**、**`PG12 (bt_rst_n)`** |
-| **4× WS2812B 彩灯 (`&ledc`)** | `PG0`、`led_count = <34>`、`reset_ns = <84>`、默认关闭 | 改至 **`PH19`**、`led_count = <4>`、**`reset_ns = <300000>`**（满足 WS2812B-2020 `>= 280 µs` 锁存规范，否则 4 颗灯珠颜色串扰） |
-| **Audio Codec (`snd_sun55iw3_codec.c`)** | ① `sunxi_mic3_event` 未开启 `HMIC_BIAS_EN`；② 误带 `SNDRV_PCM_RATE_KNOT` 且分频表漏 `88200 / 176400`，导致 `44.1 kHz` 经 `plug` 倍频慢放 | ① 在 `sunxi_mic3_event` 自动开关 `HMIC_BIAS_EN`（`AL1 HBIAS`）；② 移除 `SNDRV_PCM_RATE_KNOT` 并补齐 `{88200, 7}` / `{176400, 6}`，44.1 kHz 原生直出 |
-| **板载 CAN (`awlink0`)** | 默认未编入 `CONFIG_AW_AWLINK_SUN55I` | 已在内核启用 `CONFIG_AW_AWLINK_SUN55I=y` 并由 `/etc/init.d/S41net_can_up` 开机默认以 500 kbps 拉起 `awlink0` |
-| **`FPC2` MIPI CSI (`Port K`)** | 未强制保持 VI 电源域常开 | 设 `vcc-pk-supply = <&reg_bldo3>`（1.8V）、`&twi3` 用 `reg_bldo3`、`pd1_vi` 设 `ppu-always-on`；开机脚本 `S91camera` 按 I2C `0x2b` 探活按需加载，避免未接模组时串口刷屏 |
+- **HiFi4 DSP（`remoteproc0` / `dsp0_rproc`）**：T527 片内集成 600 MHz Cadence Tensilica HiFi4 DSP（固件位于 `/lib/firmware/amp_dsp0.bin`），但自行编译 DSP 固件依赖 **Cadence Xtensa Xplorer 商业工具链** 与全志 DSP SDK 授权包，公开 Tina 5.0 SDK 中不提供该编译器；如需基于 HiFi4 二次开发，请先通过全志开发者平台（`docs.aw-ol.com`）申请授权。
+- **H.265 (HEVC) 硬件编解码边界**：T527 硬件支持 H.265/H.264/VP9 解码，硬件编码支持 **H.264** 与 **JPEG**（无 H.265 硬件编码器）。

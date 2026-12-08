@@ -250,7 +250,7 @@ export function T527ComputeBenchmarks() {
         <div className={styles.kpiCard}>
           <span className={styles.kpiLabel}>满载核心温度</span>
           <span className={`${styles.kpiValue} ${styles.kpiValueAmber}`}>47.3 ℃</span>
-          <span className={styles.kpiSub}>无主动风扇 · GPU / NPU 45.7 ℃</span>
+          <span className={styles.kpiSub}>板载 FAN 口小风扇 · GPU / NPU 45.7 ℃</span>
         </div>
       </div>
 
@@ -437,7 +437,7 @@ export function T527ComputeBenchmarks() {
       >
         <div className={styles.panelBody}>
           <p className={styles.sectionIntro}>
-            连续完成 GPU、NPU 与 1080p/4K 编解码测试后（室温、未接风扇），读取 <code>/sys/class/thermal/thermal_zone*</code> 各温区温度（均在 <strong>50 ℃</strong> 以内）：
+            连续完成 GPU、NPU 与 1080p/4K 编解码测试后（室温、接板载 <code>FAN</code> 接口小风扇），读取 <code>/sys/class/thermal/thermal_zone*</code> 各温区温度（均在 <strong>50 ℃</strong> 以内）：
           </p>
           <div className={styles.thermalGrid}>
             {THERMAL_DATA.map((z) => (

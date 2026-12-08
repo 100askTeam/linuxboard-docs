@@ -1,6 +1,6 @@
 ---
 sidebar_position: 6
-sidebar_label: 4K 视频编解码开发
+sidebar_label: 4K 视频编解码示例
 ---
 
 import {
@@ -8,7 +8,7 @@ import {
   T527VpuBenchmarkCard,
 } from '@site/src/components/T527Benchmarks';
 
-# 4K 视频硬件编解码开发
+# 4K 视频硬件编解码示例与实测
 
 **T527-AvaotaA1** 内置全志 **CedarX Video Engine (`/dev/cedar_dev`)** 硬件编解码引擎。命令行快速验证可使用 **GStreamer OpenMAX (`gst-omx`)**，正式 C/C++ 应用推荐直接调用 **CedarX C 接口（`libvdecoder` / `libvencoder`）** 并结合 **DMA-BUF 零拷贝** 渲染，以获得低 CPU 占用与流畅的 4K 画面输出。
 
@@ -73,6 +73,9 @@ X11 桌面下 `xvimagesink` 每帧需要通过 SHM 把 12.5 MB 的 4K YUV 数据
 - **不要直接将 `libcedarc` 分配的 DMA-BUF 传给 `sunxi-drm` 图层**：当前内核 `sunxi-drm` 使用 `drm_gem_cma_helper`（要求物理连续 CMA），而 `libcedarc` 默认分配的是 IOMMU 离散内存，经 Mali-G57 EGL 导入是目前最稳定的零拷贝路径（1080p 全屏吞吐 **42.9 FPS**，CPU 仅 **2.5%**，可稳帧播放 4K@30fps）。
 
 ### 第 1 步：编写源码 `t527_hwdec_dmabuf.c`
+
+<details>
+<summary>点击展开完整源码：<code>t527_hwdec_dmabuf.c</code>（CedarX 4K 硬解 + DMA-BUF 零拷贝上屏）</summary>
 
 ```bash
 mkdir -p ~/t527_apps/codec_demo && cd ~/t527_apps/codec_demo
@@ -224,7 +227,7 @@ static GLuint make_shader(GLenum type, const char *src) {
 
 int main(int argc, char **argv) {
     if (argc < 3) {
-        fprintf(stderr, "Usage: %s <video.h265|h264> <h265|h264> [target_fps] [w] [h]\n", argv[0]);
+        fprintf(stderr, "Usage: %s <video.h265|h264> <h265|h264> [target_fps] [w] [h] [x] [y]\n", argv[0]);
         return 1;
     }
     const char *path = argv[1];
@@ -232,6 +235,8 @@ int main(int argc, char **argv) {
     int target_fps   = (argc > 3) ? atoi(argv[3]) : 30; /* 0 = 不限速压测 */
     int win_w        = (argc > 4) ? atoi(argv[4]) : 1920;
     int win_h        = (argc > 5) ? atoi(argv[5]) : 1080;
+    int win_x        = (argc > 6) ? atoi(argv[6]) : 0;
+    int win_y        = (argc > 7) ? atoi(argv[7]) : 0;
 
     FILE *fp = fopen(path, "rb");
     if (!fp) { perror("fopen"); return 1; }
@@ -242,14 +247,14 @@ int main(int argc, char **argv) {
     if (!fbuf || fread(fbuf, 1, fsz, fp) != fsz) { fprintf(stderr, "read failed\n"); return 1; }
     fclose(fp);
 
-    /* 1. 在主屏 (0,0) 创建全屏 X11 窗口并初始化 Mali-G57 EGL / GLES 3.0 */
+    /* 1. 在指定屏幕坐标 (win_x, win_y) 创建无边框 X11 窗口并初始化 Mali-G57 EGL / GLES 3.0 */
     Display *xdisp = XOpenDisplay(NULL);
     if (!xdisp) { fprintf(stderr, "XOpenDisplay failed (请先导出 DISPLAY=:0)\n"); return 1; }
     int screen = DefaultScreen(xdisp);
     XSetWindowAttributes swa;
     swa.background_pixel = BlackPixel(xdisp, screen);
     swa.override_redirect = True;
-    Window win = XCreateWindow(xdisp, RootWindow(xdisp, screen), 0, 0,
+    Window win = XCreateWindow(xdisp, RootWindow(xdisp, screen), win_x, win_y,
                                (unsigned int)win_w, (unsigned int)win_h, 0,
                                CopyFromParent, InputOutput, CopyFromParent,
                                CWBackPixel | CWOverrideRedirect, &swa);
@@ -415,14 +420,19 @@ int main(int argc, char **argv) {
 EOF
 ```
 
+</details>
+
 ### 第 2 步：交叉编译与板端实跑
+
+复用 [应用交叉编译与部署](./03-HelloWorld.md) 中的 SDK `host/bin` 工具链（`libcedarc/vdecoder.h` 内部直接引用同目录头文件，因此额外传入 `-I"$SYSROOT/usr/include/libcedarc"`）：
 
 ```bash
 export T527_SDK=~/t527_sdk/T527_Tina5.0_SDK
-export CC="$T527_SDK/out/toolchain/gcc-arm-10.3-2021.07-x86_64-aarch64-none-linux-gnu/bin/aarch64-none-linux-gnu-gcc"
-export SYSROOT="$T527_SDK/out/t527/demo_linux_aiot/buildroot/buildroot/host/aarch64-buildroot-linux-gnu/sysroot"
+export T527_HOST="$T527_SDK/out/t527/demo_linux_aiot/buildroot/buildroot/host"
+export SYSROOT="$T527_HOST/aarch64-buildroot-linux-gnu/sysroot"
+export PATH="$T527_HOST/bin:$PATH"
 
-$CC --sysroot="$SYSROOT" -O2 -Wall \
+aarch64-none-linux-gnu-gcc -O2 -Wall \
     -I"$SYSROOT/usr/include/libcedarc" \
     t527_hwdec_dmabuf.c \
     -lvdecoder -lMemAdapter -lVE -lcdc_base -lfbm -lsbm -laftertreatment -lscaledown -lvideoengine \
@@ -434,11 +444,17 @@ ffmpeg -i jellyfish_4k_h265_6s.mp4 -c:v copy -bsf:v hevc_mp4toannexb jellyfish_4
 
 adb push t527_hwdec_dmabuf jellyfish_4k_h265_6s.h265 /root/
 
+# 先查看当前屏幕分辨率与扩展坐标（例如 HDMI-1 为 1920x1080+0+0，DSI-1 为 1024x768+1920+0）
+adb shell "DISPLAY=:0 xrandr --listmonitors"
+
 # HDMI-1 主屏 1920x1080 按 30fps 稳帧播放 4K H.265（将第 3 参数设为 0 可测不限速吞吐）
-adb shell "chmod +x /root/t527_hwdec_dmabuf && DISPLAY=:0 /root/t527_hwdec_dmabuf /root/jellyfish_4k_h265_6s.h265 h265 30 1920 1080"
+adb shell "chmod +x /root/t527_hwdec_dmabuf && DISPLAY=:0 /root/t527_hwdec_dmabuf /root/jellyfish_4k_h265_6s.h265 h265 30 1920 1080 0 0"
+
+# MIPI 屏（DSI-1）满屏播放：双屏扩展时起点为 1920 0，单接 MIPI 屏时改为 0 0
+adb shell "DISPLAY=:0 /root/t527_hwdec_dmabuf /root/jellyfish_4k_h265_6s.h265 h265 30 1024 768 1920 0"
 ```
 
-实测输出（4K@30fps 水母样片按原速稳帧播完，CPU 仅 **2.7%**；不限速模式下 4K 全屏渲染可达 **42.89 FPS / CPU 2.5%**）：
+实测输出（HDMI-1 4K@30fps 稳帧 30.14 FPS / CPU **2.7%**，不限速 42.89 FPS / CPU **2.5%**；MIPI DSI-1 按面板刷新率约 29.00 FPS 满屏播完）：
 
 ```text
 CedarX DMA-BUF -> Mali-G57 EGL: 180 frames in 5.972 s -> 30.14 FPS (cached 17 DMA-BUFs)
@@ -451,6 +467,9 @@ CedarX DMA-BUF -> Mali-G57 EGL: 180 frames in 5.972 s -> 30.14 FPS (cached 17 DM
 下面演示如何直接调用全志 **`libvencoder`** C 接口，将原始 YUV420P 图像（可来自 MIPI CSI 摄像头、USB 摄像头或视频解码输出）硬件编码为标准 **H.264 High@4.1** 码流。上文视频卡片第 1 页的 `t527-cedarx-hwenc-720p.mp4` 即由本程序在板端编码产出。
 
 ### 第 1 步：编写源码 `t527_vencoder_demo.c`
+
+<details>
+<summary>点击展开完整源码：<code>t527_vencoder_demo.c</code>（CedarX H.264 High@4.1 硬件编码）</summary>
 
 ```bash
 cd ~/t527_apps/codec_demo
@@ -605,10 +624,14 @@ int main(int argc, char **argv) {
 EOF
 ```
 
+</details>
+
 ### 第 2 步：交叉编译、实板编码与无损 MP4 封装
 
+沿用上节导入的 SDK `host/bin` 工具链环境（参考 [应用交叉编译与部署](./03-HelloWorld.md)），执行编译：
+
 ```bash
-$CC --sysroot="$SYSROOT" -O2 -Wall \
+aarch64-none-linux-gnu-gcc -O2 -Wall \
     t527_vencoder_demo.c \
     -lvencoder -lMemAdapter -lVE -lcdc_base -lvenc_base -lvenc_common -lvenc_h264 -lpthread -lm \
     -o t527_vencoder_demo

@@ -1,11 +1,11 @@
 ---
 sidebar_position: 5
-sidebar_label: VIP9000 NPU 开发
+sidebar_label: VIP9000 NPU 推理示例
 ---
 
 import { T527NpuBenchmarkCard } from '@site/src/components/T527Benchmarks';
 
-# VIP9000 NPU AI 推理开发与示例
+# VIP9000 NPU AI 推理示例与实测
 
 **T527-AvaotaA1** 搭载全志 **2 TOPS (INT8) VeriSilicon VIP9000 NPU**，出厂固件开机自动加载 `vipcore.ko`（`/dev/vipcore`，工作频率 **696 MHz / VF3**），用户空间同时预置两套 C 开发接口：
 
@@ -73,6 +73,9 @@ pegasus export ovxlib \
 以下 C 程序直接调用 `vip_lite.h` 与 `libVIPlite.so`，**无需针对特定模型硬编码张量尺寸**——可加载任意 `.nb` 文件，自动查询输入/输出张量维度与量化参数、分配 NPU DMA 缓冲、预热并循环执行 `vip_run_network()` 统计纯 NPU 硬件推理帧率。
 
 ### 第 1 步：编写源码 `t527_viplite_demo.c`
+
+<details>
+<summary>点击展开完整源码：<code>t527_viplite_demo.c</code>（VIPLite 通用 .nb 推理模板）</summary>
 
 ```bash
 mkdir -p ~/t527_apps/npu_demo && cd ~/t527_apps/npu_demo
@@ -249,15 +252,19 @@ int main(int argc, char **argv) {
 EOF
 ```
 
+</details>
+
 ### 第 2 步：交叉编译并推送实板运行
+
+复用 [应用交叉编译与部署](./03-HelloWorld.md) 中的 SDK `host/bin` 工具链；由于全志 `ai-sdk` 将 `libVIPlite.so` / `libVIPuser.so` 安装在 `target/usr/lib`（未放入 `sysroot`），编译时额外通过 `-I` 与 `-L"$TGT_LIB"` 指定头文件和库路径：
 
 ```bash
 export T527_SDK=~/t527_sdk/T527_Tina5.0_SDK
-export CC="$T527_SDK/out/toolchain/gcc-arm-10.3-2021.07-x86_64-aarch64-none-linux-gnu/bin/aarch64-none-linux-gnu-gcc"
-export SYSROOT="$T527_SDK/out/t527/demo_linux_aiot/buildroot/buildroot/host/aarch64-buildroot-linux-gnu/sysroot"
+export T527_HOST="$T527_SDK/out/t527/demo_linux_aiot/buildroot/buildroot/host"
 export TGT_LIB="$T527_SDK/out/t527/demo_linux_aiot/buildroot/buildroot/target/usr/lib"
+export PATH="$T527_HOST/bin:$PATH"
 
-$CC --sysroot="$SYSROOT" -O2 -Wall \
+aarch64-none-linux-gnu-gcc -O2 -Wall \
     -I"$T527_SDK/platform/allwinner/vision/ai-sdk/viplite-tina/inc" \
     -L"$TGT_LIB" \
     t527_viplite_demo.c -lVIPlite -lVIPuser -lm -lpthread -o t527_viplite_demo

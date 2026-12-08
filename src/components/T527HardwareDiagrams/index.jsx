@@ -270,7 +270,7 @@ export function SbcPowerDiagram() {
         <text x="472" y="384" className={styles.boxSubLeft}>CLDO1 (VCC-PC eMMC IO) · BLDO2 (LPDDR4 VDD1 & 使能 AXP323)</text>
         <text x="472" y="400" className={styles.boxSubLeft}>ALDO4 (AVCC / PLL / DCXO / ADC) · CLDO2 (EFUSE)</text>
       </svg>
-      <figcaption className={styles.caption}>图 2：T527-AvaotaA1 电源树与 GPIO Bank 电压域映射（依据 Avaota Pi A_100ASK_1.7 原理图整理）</figcaption>
+      <figcaption className={styles.caption}>图 2：T527-AvaotaA1 (v1.7) 电源树与 GPIO Bank 电压域映射</figcaption>
     </figure>
   );
 }
@@ -363,6 +363,7 @@ export function Header40PinDiagram() {
           <span className={styles.legChip}><span className={styles.legDot} style={{ background: '#f59e0b' }} />3.3V</span>
           <span className={styles.legChip}><span className={styles.legDot} style={{ background: '#475569' }} />GND</span>
           <span className={styles.legChip}><span className={styles.legDot} style={{ background: '#0284c7' }} />UART</span>
+          <span className={styles.legChip}><span className={styles.legDot} style={{ background: '#8b5cf6' }} />I2C</span>
           <span className={styles.legChip}><span className={styles.legDot} style={{ background: '#10b981' }} />3.3V GPIO</span>
           <span className={styles.legChip}><span className={styles.legDot} style={{ background: '#f97316' }} />*与板载屏共用</span>
         </div>
@@ -755,10 +756,165 @@ export function SbcMechanicalDiagram() {
 
           <line x1={12} y1={430} x2={228} y2={430} className={styles.mechLegendRule} />
           <text x={14} y={448} className={styles.mechLegendSub}>原点 (0, 0)：正面俯视左上角</text>
-          <text x={14} y={464} className={styles.mechLegendSub}>实测来源：Avaota Pi A_100ASK_1.7</text>
+          <text x={14} y={464} className={styles.mechLegendSub}>硬件版本：Avaota-A1 v1.7</text>
         </g>
       </svg>
-      <figcaption className={styles.caption}>图 3：T527-AvaotaA1 (v1.7) 2D 等比机械尺寸、安装孔距与边缘接口伸出 CAD 实测图纸（单位：mm）</figcaption>
+      <figcaption className={styles.caption}>图 3：T527-AvaotaA1 (v1.7) 2D 等比机械尺寸、安装孔距与边缘接口伸出图纸（单位：mm）</figcaption>
+    </figure>
+  );
+}
+
+/**
+ * 6. Dual Gigabit Ethernet Gateway & Subnet Isolation Topology Diagram
+ */
+export function DualEthernetTopologyDiagram() {
+  return (
+    <figure className={styles.diagramFrame}>
+      <svg
+        viewBox="0 0 980 252"
+        className={styles.svg}
+        role="img"
+        aria-labelledby="t527-eth-topo-title"
+      >
+        <title id="t527-eth-topo-title">T527-AvaotaA1 双千兆以太网独立子网与边缘网关拓扑图</title>
+        <defs>
+          <marker id="t527-eth-arr-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1.5 L 9 5 L 0 8.5 z" className={styles.arrowGreen} />
+          </marker>
+          <marker id="t527-eth-arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1.5 L 9 5 L 0 8.5 z" className={styles.arrowBlue} />
+          </marker>
+          <marker id="t527-eth-arr-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1.5 L 9 5 L 0 8.5 z" className={styles.arrowAmber} />
+          </marker>
+        </defs>
+
+        {/* Left: Uplink WAN / LAN */}
+        <rect x="14" y="42" width="186" height="168" rx="12" className={styles.boxGreen} />
+        <text x="107" y="74" textAnchor="middle" className={styles.boxTitle}>上行局域网 / 云端</text>
+        <text x="107" y="100" textAnchor="middle" className={styles.boxSub}>路由器 / 交换机 / 互联网</text>
+        <text x="107" y="122" textAnchor="middle" className={styles.boxSub}>网段：192.168.1.0/24</text>
+        <text x="107" y="144" textAnchor="middle" className={styles.boxSub}>DHCP 自动获取 IP</text>
+        <text x="107" y="176" textAnchor="middle" className={styles.boxSub}>数据回传 · SSH / 运维管理</text>
+
+        {/* Left Link Arrow */}
+        <line x1="202" y1="126" x2="276" y2="126" className={styles.lineGreen} markerStart="url(#t527-eth-arr-green)" markerEnd="url(#t527-eth-arr-green)" />
+        <text x="239" y="110" textAnchor="middle" className={styles.boxTitle}>1000M</text>
+        <text x="239" y="146" textAnchor="middle" className={styles.boxSub}>RJ1 (ETH0)</text>
+
+        {/* Center: T527-AvaotaA1 Board */}
+        <rect x="280" y="16" width="420" height="220" rx="14" className={styles.boardContainer} />
+        <text x="490" y="40" textAnchor="middle" className={styles.boardTitle}>
+          T527-AvaotaA1 双千兆边缘网关（Tina Linux 5.0）
+        </text>
+
+        {/* eth0 card */}
+        <rect x="298" y="56" width="152" height="98" rx="10" className={styles.boxGreen} />
+        <text x="374" y="80" textAnchor="middle" className={styles.boxTitle}>eth0 · GMAC0</text>
+        <text x="374" y="101" textAnchor="middle" className={styles.boxSub}>U12 · RTL8211F-CG</text>
+        <text x="374" y="119" textAnchor="middle" className={styles.boxSub}>前侧 RJ1（左）</text>
+        <text x="374" y="139" textAnchor="middle" className={styles.boxSub}>DHCP 上行接口</text>
+
+        {/* Internal bidirectional bridge arrow */}
+        <line x1="452" y1="105" x2="528" y2="105" className={styles.lineAmber} markerStart="url(#t527-eth-arr-amber)" markerEnd="url(#t527-eth-arr-amber)" />
+        <text x="490" y="92" textAnchor="middle" className={styles.boxSub}>Linux 路由</text>
+
+        {/* eth1 card */}
+        <rect x="530" y="56" width="152" height="98" rx="10" className={styles.boxBlue} />
+        <text x="606" y="80" textAnchor="middle" className={styles.boxTitle}>eth1 · GMAC1</text>
+        <text x="606" y="101" textAnchor="middle" className={styles.boxSub}>U13 · RTL8211F-CG</text>
+        <text x="606" y="119" textAnchor="middle" className={styles.boxSub}>前侧 RJ2（右）</text>
+        <text x="606" y="139" textAnchor="middle" className={styles.boxSub}>192.168.10.1/24</text>
+
+        {/* Bottom policy bar */}
+        <rect x="298" y="168" width="384" height="52" rx="10" className={styles.boxAmber} />
+        <text x="490" y="190" textAnchor="middle" className={styles.boxTitle}>默认双网段隔离 · 按需开启三层转发 / NAT</text>
+        <text x="490" y="209" textAnchor="middle" className={styles.boxSub}>sysctl net.ipv4.ip_forward=1 · iptables -t nat MASQUERADE</text>
+
+        {/* Right Link Arrow */}
+        <line x1="704" y1="126" x2="778" y2="126" className={styles.lineBlue} markerStart="url(#t527-eth-arr-blue)" markerEnd="url(#t527-eth-arr-blue)" />
+        <text x="741" y="110" textAnchor="middle" className={styles.boxTitle}>1000M</text>
+        <text x="741" y="146" textAnchor="middle" className={styles.boxSub}>RJ2 (ETH1)</text>
+
+        {/* Right: Local Industrial / IPC Subnet */}
+        <rect x="780" y="42" width="186" height="168" rx="12" className={styles.boxBlue} />
+        <text x="873" y="74" textAnchor="middle" className={styles.boxTitle}>本地设备专网</text>
+        <text x="873" y="100" textAnchor="middle" className={styles.boxSub}>RTSP 摄像头 / 工控 PLC</text>
+        <text x="873" y="122" textAnchor="middle" className={styles.boxSub}>网段：192.168.10.0/24</text>
+        <text x="873" y="144" textAnchor="middle" className={styles.boxSub}>独立二层广播域</text>
+        <text x="873" y="176" textAnchor="middle" className={styles.boxSub}>本地采集 · 边缘 AI 分析</text>
+      </svg>
+      <figcaption className={styles.caption}>双千兆网口隔离采集与边缘网关转发参考拓扑（RJ1 上行 / RJ2 本地专网）</figcaption>
+    </figure>
+  );
+}
+
+/**
+ * 7. Cortex-A55 (Linux) + XuanTie E906 (FreeRTOS) AMP Heterogeneous Architecture Diagram
+ */
+export function AmpHeteroDiagram() {
+  return (
+    <figure className={styles.diagramFrame}>
+      <svg
+        viewBox="0 0 980 242"
+        className={styles.svg}
+        role="img"
+        aria-labelledby="t527-amp-title"
+      >
+        <title id="t527-amp-title">T527-AvaotaA1 A55 与 E906 RISC-V 异构通信架构图</title>
+        <defs>
+          <marker id="t527-amp-arr-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1.5 L 9 5 L 0 8.5 z" className={styles.arrowAmber} />
+          </marker>
+        </defs>
+
+        {/* Left: Cortex-A55 Linux */}
+        <rect x="14" y="16" width="350" height="210" rx="12" className={styles.boxBlue} />
+        <text x="189" y="42" textAnchor="middle" className={styles.boxTitle}>8× Cortex-A55 · Tina Linux 5.15 主核</text>
+
+        <rect x="30" y="56" width="318" height="46" rx="8" className={styles.boxExt} />
+        <text x="189" y="75" textAnchor="middle" className={styles.boxTitle}>/sys/class/remoteproc/remoteproc1</text>
+        <text x="189" y="93" textAnchor="middle" className={styles.boxSub}>e906_rproc 固件加载与启停控制</text>
+
+        <rect x="30" y="110" width="318" height="46" rx="8" className={styles.boxExt} />
+        <text x="189" y="129" textAnchor="middle" className={styles.boxTitle}>/usr/bin/amp_shell</text>
+        <text x="189" y="147" textAnchor="middle" className={styles.boxSub}>Linux 侧 RPMsg 交互终端客户端</text>
+
+        <rect x="30" y="164" width="318" height="46" rx="8" className={styles.boxExt} />
+        <text x="189" y="183" textAnchor="middle" className={styles.boxTitle}>/dev/rpmsg_ctrl-e906_rproc@7130000</text>
+        <text x="189" y="201" textAnchor="middle" className={styles.boxSub}>RPMsg 控制节点（动态创建 /dev/rpmsg1）</text>
+
+        {/* Left <-> Center Arrow */}
+        <line x1="366" y1="121" x2="404" y2="121" className={styles.lineAmber} markerStart="url(#t527-amp-arr-amber)" markerEnd="url(#t527-amp-arr-amber)" />
+
+        {/* Center: IPC Bridge */}
+        <rect x="408" y="46" width="164" height="150" rx="12" className={styles.boxAmber} />
+        <text x="490" y="76" textAnchor="middle" className={styles.boxTitle}>片内核间通信</text>
+        <text x="490" y="104" textAnchor="middle" className={styles.boxSub}>Linux remoteproc</text>
+        <text x="490" y="126" textAnchor="middle" className={styles.boxSub}>VirtIO / RPMsg</text>
+        <text x="490" y="148" textAnchor="middle" className={styles.boxSub}>sunxi-msgbox 邮箱</text>
+        <text x="490" y="170" textAnchor="middle" className={styles.boxSub}>共享内存 VRing</text>
+
+        {/* Center <-> Right Arrow */}
+        <line x1="576" y1="121" x2="614" y2="121" className={styles.lineAmber} markerStart="url(#t527-amp-arr-amber)" markerEnd="url(#t527-amp-arr-amber)" />
+
+        {/* Right: XuanTie E906 FreeRTOS */}
+        <rect x="618" y="16" width="348" height="210" rx="12" className={styles.boxGreen} />
+        <text x="792" y="42" textAnchor="middle" className={styles.boxTitle}>XuanTie E906 RISC-V · FreeRTOS (200 MHz)</text>
+
+        <rect x="634" y="56" width="316" height="46" rx="8" className={styles.boxExt} />
+        <text x="792" y="75" textAnchor="middle" className={styles.boxTitle}>/lib/firmware/amp_rv0.bin</text>
+        <text x="792" y="93" textAnchor="middle" className={styles.boxSub}>由 A55 加载运行的 E906 RTOS 固件</text>
+
+        <rect x="634" y="110" width="316" height="46" rx="8" className={styles.boxExt} />
+        <text x="792" y="129" textAnchor="middle" className={styles.boxTitle}>msh &gt; 实时命令终端</text>
+        <text x="792" y="147" textAnchor="middle" className={styles.boxSub}>free · ts · list_irq · 自定义 FINSH 命令</text>
+
+        <rect x="634" y="164" width="316" height="46" rx="8" className={styles.boxExt} />
+        <text x="792" y="183" textAnchor="middle" className={styles.boxTitle}>硬实时控制任务</text>
+        <text x="792" y="201" textAnchor="middle" className={styles.boxSub}>微秒级响应 · 周期采样 / PWM / IO 保护</text>
+      </svg>
+      <figcaption className={styles.caption}>Cortex-A55（Linux）与 XuanTie E906（FreeRTOS）片内 AMP 异构通信架构</figcaption>
     </figure>
   );
 }

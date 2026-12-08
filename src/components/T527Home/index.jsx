@@ -2,10 +2,10 @@ import React from 'react';
 import Link from '@docusaurus/Link';
 import T527BoardExplorer from '@site/src/components/T527BoardExplorer';
 import {
-  FORUM_URL,
   HARDWARE_GITEE_URL,
   HARDWARE_GITHUB_URL,
   OVERLAY_REPO_URL,
+  STORE_URL,
   TINA_SDK_NETDISK_CODE,
   TINA_SDK_NETDISK_URL,
 } from '@site/src/components/T527BoardExplorer/boardData';
@@ -22,7 +22,7 @@ const PREP_STEPS = [
   { num: '01', label: '串口上电与登录指南', to: '/docs/T527-AvaotaA1/QuickStart/BootAndLogin' },
   { num: '02', label: 'Tina 5.0 系统烧录', to: '/docs/T527-AvaotaA1/QuickStart/FlashSystem' },
   { num: '03', label: '120-Pin 扩展引脚总表', to: '/docs/T527-AvaotaA1/Hardware/ExpansionPinout' },
-  { num: '04', label: 'SDK 网盘与开源硬件下载', to: '/docs/T527-AvaotaA1/Resources/Downloads' },
+  { num: '04', label: '固件、SDK 与开源硬件下载', to: '/docs/T527-AvaotaA1/Resources/Downloads' },
 ];
 
 const PHASE_TRACKS = [
@@ -46,23 +46,23 @@ const PHASE_TRACKS = [
     title: '板载接口按步验证',
     description:
       '配全套 3D 接线演示动画，开箱即测双千兆以太网、Wi-Fi 6 / 蓝牙 5.4、板载 CAN、HDMI 2.0 / DP / 1.14" 屏 / MIPI CSI、USB 3.0 与 4× WS2812B。',
-    tags: ['3D 接线演示', '双千兆 / Wi-Fi 6 / CAN', '多屏与 MIPI 摄像头'],
+    tags: ['3D 接线演示', '双千兆 / Wi-Fi 6 / CAN', '多屏与 HDMI IN'],
     primaryLabel: '开始外设验证 →',
     primaryTo: '/docs/T527-AvaotaA1/Peripherals/Ethernet',
-    secondaryLabel: '多屏与摄像头',
+    secondaryLabel: '多屏显示与 HDMI IN',
     secondaryTo: '/docs/T527-AvaotaA1/Peripherals/DisplayAndCamera',
   },
   {
     themeClass: styles.trackPhase3,
     phase: '系统与开发',
     count: '7 篇实战',
-    title: 'Tina 5.0 SDK 与异构开发',
+    title: 'Tina 5.0 SDK 与功能示例',
     description:
-      '涵盖编译主机配置、Tina 5.0 SDK 编译、交叉编译入门，以及独立的 Mali-G57 GPU、VIP9000 NPU、4K 视频编解码与 E906/HiFi4 协处理器开发实战。',
+      '涵盖编译主机配置、Tina 5.0 SDK 编译、应用交叉编译与部署，以及 Mali-G57 GPU 图形、VIP9000 NPU 推理、4K 视频编解码与 A55 + E906 异构示例。',
     tags: ['Mali-G57 GPU', 'VIP9000 NPU', '4K 编解码'],
     primaryLabel: '进入 SDK 编译 →',
     primaryTo: '/docs/T527-AvaotaA1/Development/DevelopmentEnvironmentSetup',
-    secondaryLabel: 'VIP9000 NPU 开发',
+    secondaryLabel: 'VIP9000 NPU 推理示例',
     secondaryTo: '/docs/T527-AvaotaA1/Development/NpuDevelopment',
   },
 ];
@@ -96,7 +96,7 @@ export default function T527Home() {
               120-Pin 引脚复用表
             </Link>
             <Link className={styles.btnGhost} to="/docs/T527-AvaotaA1/Resources/Downloads">
-              SDK 网盘与开源资料
+              固件、SDK 与开源资料
             </Link>
           </div>
 
@@ -281,28 +281,35 @@ export default function T527Home() {
             </div>
           </div>
           <div className={styles.metaItem}>
-            <span className={styles.metaLabel}>社区技术论坛</span>
+            <span className={styles.metaLabel}>购买开发板与技术交流群</span>
             <a
               className={styles.metaLink}
-              href={FORUM_URL}
+              href={STORE_URL}
               target="_blank"
               rel="noopener noreferrer"
             >
-              <span className={styles.metaLinkText}>100ASK 全志社区板块 (forums.100ask.net)</span>
+              <span className={styles.metaLinkText}>联系淘宝客服（购买 / 加入技术交流群）</span>
               <span aria-hidden="true">↗</span>
             </a>
           </div>
           <div className={styles.metaItem}>
-            <span className={styles.metaLabel}>完整资源导航</span>
-            <Link className={styles.metaLink} to="/docs/T527-AvaotaA1/Resources/Downloads">
-              <span className={styles.metaLinkText}>SDK 校验、开源硬件与全志烧录工具汇总</span>
-              <span aria-hidden="true">→</span>
-            </Link>
+            <span className={styles.metaLabel}>出厂默认系统镜像（高速直链）</span>
+            <a
+              className={styles.metaLink}
+              href="https://dl.100ask.net/Hardware/MPU/T527-AvaotaA1/images/"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <span className={styles.metaLinkText}>
+                Tina 5.0 默认固件下载 (dl.100ask.net)
+              </span>
+              <span aria-hidden="true">↗</span>
+            </a>
           </div>
         </div>
 
         <p className={styles.skuNotice}>
-          <strong>版本与硬件说明：</strong>Avaota-A1 为一体化单板计算机（无独立核心板售卖），采用 CERN-OHL-S 强互惠开源硬件许可发布。LPDDR4X（1/2/4 GB）与 eMMC 5.1（16/32/64/128 GB）实际容量以出货规格为准，开机后可通过 <code>free -h</code> 与 <code>lsblk</code> 核对。
+          <strong>版本与硬件说明：</strong>Avaota-A1 为一体化单板计算机（无独立核心板售卖），采用 CERN-OHL-S 强互惠开源硬件许可发布。LPDDR4X（1/2/4 GB）与 eMMC 5.1（16/32/64/128 GB）实际容量以出货规格为准，开机后可通过 <code>free -h</code> 与 <code>df -h</code> 核对。
         </p>
       </section>
     </div>

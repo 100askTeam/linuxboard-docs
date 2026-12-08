@@ -145,7 +145,7 @@ export function AvaotaPortLocator({ focus = 'eth' }) {
             </text>
 
             <rect x="26" y="638" width="858" height="52" rx="12" className={styles.locatorHintBox} />
-            <text x="455" y="665" textAnchor="middle" dominantBaseline="central" fontSize="18" fontWeight="700" className={styles.locatorHintText}>
+            <text x="455" y="665" textAnchor="middle" dominantBaseline="central" fontSize="17" fontWeight="700" className={styles.locatorHintText}>
               双口均搭载 RTL8211F-CG 千兆 PHY，建议单口逐一插线后用 ip -br link 确认 eth0 / eth1
             </text>
           </>
@@ -155,8 +155,8 @@ export function AvaotaPortLocator({ focus = 'eth' }) {
             <rect x="150" y="330" width="132" height="196" rx="12" fill="rgba(220, 38, 38, 0.14)" stroke="#dc2626" strokeWidth="4" />
             <line x1="216" y1="526" x2="216" y2="636" stroke="#dc2626" strokeWidth="3.5" />
             <circle cx="216" cy="526" r="7" fill="#dc2626" stroke="#ffffff" strokeWidth="2.5" />
-            <rect x="30" y="636" width="332" height="54" rx="12" fill="#dc2626" />
-            <text x="196" y="664" textAnchor="middle" dominantBaseline="central" fontSize="19" fontWeight="800" fill="#ffffff">
+            <rect x="30" y="636" width="300" height="54" rx="12" fill="#dc2626" />
+            <text x="180" y="664" textAnchor="middle" dominantBaseline="central" fontSize="19" fontWeight="800" fill="#ffffff">
               DC1 · 12V@2A 主供电
             </text>
 
@@ -173,8 +173,8 @@ export function AvaotaPortLocator({ focus = 'eth' }) {
             <rect x="526" y="250" width="96" height="304" rx="12" fill="rgba(2, 132, 199, 0.16)" stroke="#0284c7" strokeWidth="4.5" />
             <line x1="574" y1="554" x2="574" y2="636" stroke="#0284c7" strokeWidth="3.5" />
             <circle cx="574" cy="554" r="7" fill="#0284c7" stroke="#ffffff" strokeWidth="2.5" />
-            <rect x="394" y="636" width="356" height="54" rx="12" fill="#0284c7" />
-            <text x="572" y="664" textAnchor="middle" dominantBaseline="central" fontSize="19" fontWeight="800" fill="#ffffff">
+            <rect x="352" y="636" width="340" height="54" rx="12" fill="#0284c7" />
+            <text x="522" y="664" textAnchor="middle" dominantBaseline="central" fontSize="19" fontWeight="800" fill="#ffffff">
               USB1 · HDMI 2.0（左 · 4K@60）
             </text>
 
@@ -187,8 +187,8 @@ export function AvaotaPortLocator({ focus = 'eth' }) {
               U15 · DisplayPort（右 · 2.5K@60）
             </text>
 
-            <rect x="780" y="636" width="510" height="54" rx="12" className={styles.locatorHintBox} />
-            <text x="1035" y="664" textAnchor="middle" dominantBaseline="central" fontSize="18" fontWeight="700" className={styles.locatorHintText}>
+            <rect x="714" y="636" width="582" height="54" rx="12" className={styles.locatorHintBox} />
+            <text x="1005" y="664" textAnchor="middle" dominantBaseline="central" fontSize="17" fontWeight="700" className={styles.locatorHintText}>
               核对丝印顺序：左 HDMI 2.0 · 右 DisplayPort · 最右双千兆网口
             </text>
           </>

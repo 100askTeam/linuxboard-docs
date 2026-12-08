@@ -1,10 +1,11 @@
 ---
 sidebar_position: 1
-sidebar_label: 双千兆网口
+sidebar_label: 双千兆以太网
 ---
 
 import { T527Step3DScene } from '@site/src/components/T527QuickStart3DGuide';
 import { AvaotaPortLocator } from '@site/src/components/T527WiringGuide';
+import { DualEthernetTopologyDiagram } from '@site/src/components/T527HardwareDiagrams';
 
 # 双千兆以太网
 
@@ -69,12 +70,19 @@ iperf3 -c <主机IP> -t 10 -P 4
 
 ---
 
-## 4. 双网口物理拓扑与网关隔离参考
+## 4. 双网口独立子网与边缘网关参考
 
-```text
-   前侧接口顺序（正面俯视，从左到右）：
-   [12VDC]  [USB3]  [HDMI]  [DP]  [ETH0 / GMAC0]  [ETH1 / GMAC1]
-                                        RJ1             RJ2
+<DualEthernetTopologyDiagram />
+
+在工业边缘网关或本地视觉采集场景下，可将 **`RJ1 (ETH0)`** 接入上行局域网 / 云端回传网络，**`RJ2 (ETH1)`** 连接本地工控设备或网络摄像头（如 RTSP IPC），使两个网口处于独立子网（默认互不转发）；如需让 `eth1` 侧设备经 `eth0` 访问上行网络，可按需开启内核转发与 NAT：
+
+```bash
+# 1. 为本地专网口 eth1 分配独立网段地址（eth0 保持上行 DHCP）
+ip link set eth1 up
+ip addr flush dev eth1
+ip addr add 192.168.10.1/24 dev eth1
+
+# 2. （可选）如需让 eth1 下联设备通过 eth0 出网，开启 IPv4 转发与 NAT
+sysctl -w net.ipv4.ip_forward=1
+iptables -t nat -A POSTROUTING -o eth0 -j MASQUERADE
 ```
-
-- 在工业边缘场景下，可将 **`RJ1 (ETH0)`** 接入上行局域网 / 云端回传网络，**`RJ2 (ETH1)`** 连接本地工控设备或网络摄像头（如 RTSP IPC），在 Tina Linux 5.0 下通过独立子网或 `iptables` / `sysctl net.ipv4.ip_forward=1` 实现隔离采集与转发。

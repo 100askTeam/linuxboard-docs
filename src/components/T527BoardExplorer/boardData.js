@@ -11,7 +11,8 @@ export const HARDWARE_GITHUB_URL =
   'https://github.com/AvaotaSBC/Avaota-A1/tree/master/hardware/v1.7';
 export const HARDWARE_GITEE_URL =
   'https://gitee.com/avaotasbc/avaota-a1/tree/master/hardware/v1.7';
-export const FORUM_URL = 'https://forums.100ask.net/c/aw/15';
+export const STORE_URL =
+  'https://detail.tmall.com/item.htm?id=796901435546&skuId=5786376139322';
 
 export const SOC_ITEM_ID = 'soc';
 
@@ -41,7 +42,7 @@ export const BOARD_ITEMS = [
     lessonPath: '/docs/T527-AvaotaA1/Hardware/HardwareArchitecture',
     lessonLabel: '硬件架构与电源域详解',
     secondaryLessonPath: '/docs/T527-AvaotaA1/Development/NpuDevelopment',
-    secondaryLessonLabel: 'GPU / NPU / 4K 编解码开发',
+    secondaryLessonLabel: 'GPU / NPU / 4K 编解码示例',
     cx: 950,
     cy: 626,
     w: 232,
@@ -61,7 +62,7 @@ export const BOARD_ITEMS = [
       ['多媒体编解码', '4K@60 H.265/VP9/H.264 解码 · 1080p@60 H.264 编码'],
     ],
     tips: '整板为一体式单板计算机（SBC）设计，主控左右两侧预留 2 颗 Ø2.70 mm 对角散热孔（孔距 36.88 mm），满载运行 AI 或视频编解码时建议安装散热片或接入 CN4 5V 风扇。',
-    verifyCmd: 'uname -a && lscpu | head -n 12 && cat /sys/class/thermal/thermal_zone0/temp',
+    verifyCmd: 'uname -a && nproc && cat /sys/class/thermal/thermal_zone0/temp',
   },
   {
     id: 'mem',
@@ -97,8 +98,8 @@ export const BOARD_ITEMS = [
       ['启动优先级', '默认优先从背面 TF 卡槽启动，无卡时从板载 eMMC 启动'],
       ['背面 BIOS', '背面 U18 预留 W25N01GVZEIG SPI NAND 焊盘'],
     ],
-    tips: '不同出货批次的 LPDDR4X 与 eMMC 容量可能不同，登录 Linux 后可使用 free -h 与 lsblk 核对实装容量。',
-    verifyCmd: 'free -h && lsblk -o NAME,SIZE,TYPE,MOUNTPOINT',
+    tips: '不同出货批次的 LPDDR4X 与 eMMC 容量可能不同，登录 Linux 后可使用 free -h 与 df -h 核对实装容量。',
+    verifyCmd: 'free -h && cat /proc/partitions && df -h',
   },
   {
     id: 'eth',
@@ -209,7 +210,7 @@ export const BOARD_ITEMS = [
       ['外设供电', '使用移动硬盘等大电流外设时请务必接入 DC 12V 主供电'],
     ],
     tips: '插入 USB 3.0 U 盘或网卡后，可通过 lsusb -t 检查设备是否协商在 5000M (SuperSpeed) 速率下。',
-    verifyCmd: 'lsusb -t && lsblk',
+    verifyCmd: 'lsusb -t && cat /proc/partitions',
   },
   {
     id: 'power',
@@ -708,7 +709,7 @@ export const BOARD_ITEMS = [
       ['存储与制卡', '支持大容量 TF 卡扩展存储，亦可配合 PhoenixCard 制作 Tina 5.0 启动/量产卡'],
     ],
     tips: '全志 T527 BROM 启动顺序优先检测 SDC0 (TF 卡)，配合全志 PhoenixCard 工具可将 Tina 5.0 固件写入 TF 卡实现免擦除 eMMC 调试或离线量产烧录。',
-    verifyCmd: 'lsblk && dmesg | grep -i "mmc0" | tail -n 8',
+    verifyCmd: 'cat /proc/partitions && dmesg | grep -iE "mmc1|mmcblk1" | tail -n 8',
   },
   {
     id: 'bios',

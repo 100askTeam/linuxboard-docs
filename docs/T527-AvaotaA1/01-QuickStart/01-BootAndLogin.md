@@ -80,7 +80,8 @@ picocom -b 115200 /dev/ttyUSB0
 uname -a
 nproc
 free -h
-lsblk
+cat /proc/partitions
+df -h
 ```
 
 ---

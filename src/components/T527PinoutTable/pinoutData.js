@@ -76,8 +76,7 @@ export const PINOUT_ROWS = [
     "note": "",
     "tags": [
       "PWM",
-      "摄像头",
-      "电源/GND"
+      "摄像头"
     ]
   },
   {
@@ -121,8 +120,7 @@ export const PINOUT_ROWS = [
       "I2C",
       "SPI",
       "UART",
-      "摄像头",
-      "电源/GND"
+      "摄像头"
     ]
   },
   {
@@ -166,8 +164,7 @@ export const PINOUT_ROWS = [
       "I2C",
       "SPI",
       "UART",
-      "摄像头",
-      "电源/GND"
+      "摄像头"
     ]
   },
   {
@@ -265,8 +262,7 @@ export const PINOUT_ROWS = [
       "I2C",
       "SPI",
       "UART",
-      "摄像头",
-      "电源/GND"
+      "摄像头"
     ]
   },
   {
@@ -286,8 +282,7 @@ export const PINOUT_ROWS = [
     ],
     "note": "",
     "tags": [
-      "摄像头",
-      "电源/GND"
+      "摄像头"
     ]
   },
   {
@@ -309,8 +304,7 @@ export const PINOUT_ROWS = [
     "note": "",
     "tags": [
       "I2C",
-      "UART",
-      "电源/GND"
+      "UART"
     ]
   },
   {
@@ -349,8 +343,7 @@ export const PINOUT_ROWS = [
     "note": "",
     "tags": [
       "I2C",
-      "UART",
-      "电源/GND"
+      "UART"
     ]
   },
   {
@@ -372,8 +365,7 @@ export const PINOUT_ROWS = [
     "note": "",
     "tags": [
       "I2C",
-      "UART",
-      "电源/GND"
+      "UART"
     ]
   },
   {
@@ -412,8 +404,7 @@ export const PINOUT_ROWS = [
     "note": "",
     "tags": [
       "I2S/音频",
-      "摄像头",
-      "电源/GND"
+      "摄像头"
     ]
   },
   {
@@ -437,8 +428,7 @@ export const PINOUT_ROWS = [
     "tags": [
       "I2S/音频",
       "摄像头",
-      "显示/触摸",
-      "电源/GND"
+      "显示/触摸"
     ]
   },
   {
@@ -477,8 +467,7 @@ export const PINOUT_ROWS = [
     "note": "",
     "tags": [
       "I2C",
-      "UART",
-      "电源/GND"
+      "UART"
     ]
   },
   {
@@ -502,8 +491,7 @@ export const PINOUT_ROWS = [
     "note": "",
     "tags": [
       "I2S/音频",
-      "摄像头",
-      "电源/GND"
+      "摄像头"
     ]
   },
   {
@@ -526,8 +514,7 @@ export const PINOUT_ROWS = [
     "note": "",
     "tags": [
       "I2S/音频",
-      "摄像头",
-      "电源/GND"
+      "摄像头"
     ]
   },
   {
@@ -550,8 +537,7 @@ export const PINOUT_ROWS = [
     "note": "",
     "tags": [
       "I2S/音频",
-      "摄像头",
-      "电源/GND"
+      "摄像头"
     ]
   },
   {
@@ -595,8 +581,7 @@ export const PINOUT_ROWS = [
       "I2C",
       "SPI",
       "UART",
-      "摄像头",
-      "电源/GND"
+      "摄像头"
     ]
   },
   {
@@ -619,8 +604,7 @@ export const PINOUT_ROWS = [
     "note": "",
     "tags": [
       "PWM",
-      "摄像头",
-      "电源/GND"
+      "摄像头"
     ]
   },
   {
@@ -863,7 +847,7 @@ export const PINOUT_ROWS = [
       "S-PWM-2",
       "S-PM-EINT0"
     ],
-    "note": "支持 HiFi4 DSP / XuanTie E906 协处理器调试日志输出",
+    "note": "支持 HiFi4 DSP / XuanTie E906 调试日志输出",
     "tags": [
       "PWM",
       "UART"
@@ -932,7 +916,7 @@ export const PINOUT_ROWS = [
       "S-PWM-3",
       "S-PM-EINT1"
     ],
-    "note": "支持 HiFi4 DSP / XuanTie E906 协处理器串口输入",
+    "note": "支持 HiFi4 DSP / XuanTie E906 串口输入",
     "tags": [
       "PWM",
       "UART"

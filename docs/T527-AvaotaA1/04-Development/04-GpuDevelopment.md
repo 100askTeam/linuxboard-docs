@@ -1,11 +1,11 @@
 ---
 sidebar_position: 4
-sidebar_label: Mali-G57 GPU 开发
+sidebar_label: Mali-G57 GPU 图形示例
 ---
 
 import { T527GpuBenchmarkCard } from '@site/src/components/T527Benchmarks';
 
-# Mali-G57 GPU 图形开发与示例
+# Mali-G57 GPU 图形示例与实测
 
 **T527-AvaotaA1** 集成 **Arm Mali-G57** GPU，出厂 Tina Linux 5.0 镜像默认自带开源 **Mesa 22.2.2 Panfrost** 驱动与 **DRM/KMS** 节点，支持 **OpenGL ES 3.1 / EGL 1.5**，可用于 HMI 界面、3D 仪表与自定义 GLSL 着色器开发。
 
@@ -38,6 +38,9 @@ ls -l /usr/lib/libEGL*.so* /usr/lib/libGLESv2.so*
 ### 第 1 步：编写源码 `t527_gles_demo.c`
 
 在 Ubuntu 编译主机上创建实验目录并写入源码：
+
+<details>
+<summary>点击展开完整源码：<code>t527_gles_demo.c</code>（OpenGL ES 3.1 实时着色器）</summary>
 
 ```bash
 mkdir -p ~/t527_apps/gpu_demo && cd ~/t527_apps/gpu_demo
@@ -126,20 +129,29 @@ static double now_sec(void) {
 }
 
 int main(int argc, char **argv) {
-    int max_frames = (argc > 1) ? atoi(argv[1]) : 180;
-    const char *snap_path = (argc > 2) ? argv[2] : NULL;
-    const int W = 800, H = 480;
+    int max_frames = (argc > 1) ? atoi(argv[1]) : 300;
+    const char *snap_path = (argc > 2 && argv[2][0]) ? argv[2] : NULL;
+    int W = (argc > 3) ? atoi(argv[3]) : 800;
+    int H = (argc > 4) ? atoi(argv[4]) : 480;
+    int X = (argc > 5) ? atoi(argv[5]) : 560;
+    int Y = (argc > 6) ? atoi(argv[6]) : 300;
+    int vsync = (argc > 7) ? atoi(argv[7]) : 1; /* 默认 1 开启 VSync 60Hz 稳帧；0 测不限速峰值 */
 
     Display *xdisp = XOpenDisplay(NULL);
     if (!xdisp) {
         fprintf(stderr, "XOpenDisplay failed (请先导出 DISPLAY=:0)\n");
         return 1;
     }
-    Window root = DefaultRootWindow(xdisp);
-    Window win = XCreateSimpleWindow(xdisp, root, 60, 60, W, H, 0, 0, 0);
-    XStoreName(xdisp, win, "T527-AvaotaA1 Mali-G57 OpenGL ES 3.1 Demo");
-    XMapWindow(xdisp, win);
-    XFlush(xdisp);
+    int screen = DefaultScreen(xdisp);
+    XSetWindowAttributes swa;
+    swa.background_pixel = BlackPixel(xdisp, screen);
+    swa.override_redirect = True; /* 按指定 (X, Y) 定位到主屏，避免双屏漂移 */
+    Window win = XCreateWindow(xdisp, RootWindow(xdisp, screen), X, Y,
+                               (unsigned int)W, (unsigned int)H, 0,
+                               CopyFromParent, InputOutput, CopyFromParent,
+                               CWBackPixel | CWOverrideRedirect, &swa);
+    XMapRaised(xdisp, win);
+    XSync(xdisp, False);
 
     EGLDisplay edisp = eglGetDisplay((EGLNativeDisplayType)xdisp);
     eglInitialize(edisp, NULL, NULL);
@@ -156,7 +168,7 @@ int main(int argc, char **argv) {
     EGLContext ctx = eglCreateContext(edisp, cfg, EGL_NO_CONTEXT, ctx_attr);
     EGLSurface surf = eglCreateWindowSurface(edisp, cfg, (EGLNativeWindowType)win, NULL);
     eglMakeCurrent(edisp, surf, surf, ctx);
-    eglSwapInterval(edisp, 0); /* 0=测极限帧率；实际 UI 应用建议改为 1 开启 VSync */
+    eglSwapInterval(edisp, vsync);
 
     printf("GL_VENDOR   : %s\n", glGetString(GL_VENDOR));
     printf("GL_RENDERER : %s\n", glGetString(GL_RENDERER));
@@ -207,27 +219,34 @@ int main(int argc, char **argv) {
 EOF
 ```
 
+</details>
+
 ### 第 2 步：使用 Tina 5.0 SDK 工具链交叉编译
 
-复用 [HelloWorld 交叉编译](./HelloWorld) 中的 SDK 工具链与 Buildroot sysroot（头文件与 `libEGL`/`libGLESv2`/`libX11` 均已就绪）：
+复用 [应用交叉编译与部署](./03-HelloWorld.md) 中导入的 SDK Buildroot `host/bin` 工具链（自动绑定板端 `sysroot`，无需手动传 `--sysroot`）：
 
 ```bash
 export T527_SDK=~/t527_sdk/T527_Tina5.0_SDK
-export CC="$T527_SDK/out/toolchain/gcc-arm-10.3-2021.07-x86_64-aarch64-none-linux-gnu/bin/aarch64-none-linux-gnu-gcc"
-export SYSROOT="$T527_SDK/out/t527/demo_linux_aiot/buildroot/buildroot/host/aarch64-buildroot-linux-gnu/sysroot"
+export T527_HOST="$T527_SDK/out/t527/demo_linux_aiot/buildroot/buildroot/host"
+export PATH="$T527_HOST/bin:$PATH"
 
-$CC --sysroot="$SYSROOT" -O2 -Wall \
+aarch64-none-linux-gnu-gcc -O2 -Wall \
     t527_gles_demo.c -lEGL -lGLESv2 -lX11 -lm -o t527_gles_demo
 ```
 
 ### 第 3 步：推送到开发板运行
 
 ```bash
-adb push t527_gles_demo /root/
-adb shell "chmod +x /root/t527_gles_demo && DISPLAY=:0 /root/t527_gles_demo 180 /tmp/gpu_frame.ppm"
+adb push t527_gles_demo /tmp/
+
+# HDMI-1 居中 800x480 按 60Hz VSync 稳帧播放 5 秒（300 帧）并截一帧到 /tmp/gpu_frame.ppm
+adb shell "chmod +x /tmp/t527_gles_demo && DISPLAY=:0 /tmp/t527_gles_demo 300 /tmp/gpu_frame.ppm 800 480 560 300 1"
+
+# 如需测 1920x1080 全屏不限速吞吐（第 7 参数设为 0）
+adb shell "DISPLAY=:0 /tmp/t527_gles_demo 600 '' 1920 1080 0 0 0"
 ```
 
-板端实测输出（HDMI 显示器同步弹出实时波纹渲染窗口）：
+板端实测输出（800×480 不限速峰值 **210.2 FPS**，1920×1080 全屏复杂波纹着色器 **61.7 FPS**）：
 
 ```text
 GL_VENDOR   : Panfrost
@@ -260,6 +279,6 @@ DISPLAY=:0 glmark2-es2 --size 800x600 \
 
 ## 4. 工程开发实用建议
 
-- **按需开启 VSync**：示例代码中的 `eglSwapInterval(edisp, 0)` 用于测最高帧率；正式界面建议改为 `eglSwapInterval(edisp, 1)` 锁到 60 Hz，减少发热与画面撕裂。
+- **正式应用务必开启 VSync**：示例默认已将 `eglSwapInterval(edisp, 1)` 锁定至屏幕刷新率（60 Hz），可防止画面撕裂并避免连续不限速满载引起 GPU 功耗与发热飙升。
 - **无 X11 桌面直接上屏（GBM + DRM/KMS）**：Buildroot sysroot 同时提供 `gbm.h` / `libgbm.so` 与 `xf86drm.h` / `libdrm.so`；若您的产品无需 Xorg，可通过 `gbm_create_device()` → `eglGetPlatformDisplay(EGL_PLATFORM_GBM_KHR, ...)` 直接渲染到 DRM 帧缓冲。
-- **与视频硬解联动**：如需在 3D 界面中贴图播放 4K 视频，可结合 [4K 视频编解码开发](./VideoCodecDevelopment) 将解码输出的 DMA-BUF 通过 `EGL_EXT_image_dma_buf_import` 零拷贝导入为 OpenGL ES 纹理。
+- **与视频硬解联动**：如需在 3D 界面中贴图播放 4K 视频，可结合 [4K 视频编解码示例](./VideoCodecDevelopment) 将解码输出的 DMA-BUF 通过 `EGL_EXT_image_dma_buf_import` 零拷贝导入为 OpenGL ES 纹理。

@@ -16,7 +16,7 @@ import { T527Step3DScene } from '@site/src/components/T527QuickStart3DGuide';
 | 项目 | 下载 / 路径 | 注意 |
 | --- | --- | --- |
 | **Lynx Imager** | [GitHub Releases](https://github.com/dshanpi/lynx-imager/releases) | 桌面图形烧录工具（内置驱动一键安装） |
-| **默认固件** | 见 [资料下载中心](../Resources/Downloads) | 压缩包须先解压得到 `.img` |
+| **默认固件** | [下载默认固件 (dl.100ask.net)](https://dl.100ask.net/Hardware/MPU/T527-AvaotaA1/images/)（或见 [资料下载中心](../Resources/Downloads)） | 压缩包须先解压得到 `.img` |
 | **自编译固件** | `out/t527_linux_demo_linux_aiot_uart0.img` | 选完整镜像，勿选 `boot.img` |
 
 ## 第 2 步：连接 USB 数据线

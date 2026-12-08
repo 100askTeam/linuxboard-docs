@@ -64,6 +64,9 @@ export default function T527PinoutTable() {
       }
       if (funcFilter !== 'all' && !row.tags.includes(funcFilter)) return false;
       if (!normalizedQuery) return true;
+      if (/^(h1|fpc1|fpc2)-\d+$/.test(normalizedQuery)) {
+        return row.id.toLowerCase() === normalizedQuery;
+      }
       const haystack = [
         `${row.conn}-${row.pin}`,
         `pin${row.pin}`,

@@ -1,6 +1,6 @@
 ---
 sidebar_position: 3
-sidebar_label: CAN 总线
+sidebar_label: 板载 CAN 总线
 ---
 
 import { T527Step3DScene } from '@site/src/components/T527QuickStart3DGuide';
@@ -83,11 +83,7 @@ ip link set awlink0 up
 
 ---
 
-## 常见问题排查与 Tina 5.0 驱动开启说明
+## 常见问题排查
 
-- **`Cannot find device "awlink0"`（基于原生全志 `demo_linux_aiot` 自行移植时）**：
-  100ask 出厂固件已预置完整 CAN 驱动与开机拉起脚本；如果您从全志原生 `demo_linux_aiot` SDK 从零构建，默认未开启 **`bsp/drivers/awlink/sunxi_awlink.c`**（`compatible = "allwinner,t527-awlink"`），请按以下三步启用：
-  1. 在内核配置（`./build.sh menuconfig` 或 `device/config/chips/t527/configs/demo_linux_aiot/linux-5.15/bsp_defconfig`）中开启 **`CONFIG_CAN=y`** 与 **`CONFIG_AW_AWLINK_SUN55I=y`**（可参考同 SDK 下 `demo_linux_car/linux-5.15/bsp_defconfig`）；
-  2. 在 `demo_linux_aiot/linux-5.15/board.dts` 中参考 `demo_linux_car/linux-5.15/board.dts` 添加并启用 `awlink0` 设备树节点（`status = "okay"`，确认 `PI15` / `PI16` 未被其他外设占用）；
-  3. 在 `./build.sh buildroot_menuconfig` 中勾选 **`can-utils`**（`BR2_PACKAGE_CAN_UTILS=y`）以便在板端使用 `candump` / `cansend`，随后执行 `./build.sh kernel && ./build.sh buildroot_rootfs && ./build.sh pack` 打包烧录。
+- **找不到 `awlink0` 设备**：确认已在 SDK 根目录合入板级 Overlay 仓库（见 [Tina 5.0 SDK 编译](../Development/DevelopmentEnvironmentSetup)），且内核已启用 `CONFIG_CAN=y`、`CONFIG_AW_AWLINK_SUN55I=y`、设备树 `&awlink0`（`PI15`/`PI16`）与 Buildroot 的 `can-utils`。
 - **发送后立刻进入 `BUS-OFF` 状态**：检查 ① `CANH` / `CANL` 是否接反；② 两端波特率是否严格一致；③ 总线两端是否接入 120 Ω 终端电阻。

@@ -4,6 +4,6 @@
   "link": {
     "type": "generated-index",
     "title": "系统与 SDK 开发",
-    "description": "Ubuntu 编译主机搭建、Tina 5.0 AIoT SDK 源码编译、aarch64 交叉编译入门，以及独立的 Mali-G57 GPU、VIP9000 NPU、4K 硬件编解码与 E906 / HiFi4 协处理器开发指南。"
+    "description": "Ubuntu 编译主机搭建、Tina 5.0 AIoT SDK 源码编译、应用交叉编译与部署，以及 Mali-G57 GPU 图形、VIP9000 NPU 推理、4K 视频编解码与 A55 + E906 异构示例。"
   }
 }
